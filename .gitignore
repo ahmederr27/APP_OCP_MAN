@@ -1,0 +1,35 @@
+# ===== Backend Java/Maven =====
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/*.class
+*.jar
+*.war
+*.ear
+!backend/src/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.suo
+*.user
+
+# ===== Frontend Node =====
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ===== Variables sensibles =====
+application-prod.yml
+*.env
+.env
+.env.local
+.env.*.local
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Logs =====
+*.log
+logs/
