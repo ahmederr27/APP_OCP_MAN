@@ -194,7 +194,7 @@ const DashboardPage: React.FC = () => {
         />
         <KpiCard
           titre="Taux de résolution"
-          valeur={`${kpisData.tauxResolution.toFixed(1)}%`}
+          valeur={`${(kpisData.tauxResolution ?? 0).toFixed(1)}%`}
           sousTitre={`${kpisData.interventionsTerminees} terminées`}
           icon={CheckCircle}
           couleurIcon="bg-green-500"
@@ -218,7 +218,7 @@ const DashboardPage: React.FC = () => {
               <div>
                 <p className="text-xs text-green-600 font-medium">Disponibilité</p>
                 <p className="text-2xl font-bold text-green-700">
-                  {kpisData.disponibilite.toFixed(1)}%
+                  {(kpisData.disponibilite ?? 0).toFixed(1)}%
                 </p>
                 <p className="text-xs text-green-500">Équipements opérationnels</p>
               </div>
@@ -356,6 +356,7 @@ const DashboardPage: React.FC = () => {
         </Card>
 
         {/* Graphique linéaire : évolution stock critique */}
+        {graphiquesData.evolutionStockCritique.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Évolution stock critique</CardTitle>
@@ -383,6 +384,7 @@ const DashboardPage: React.FC = () => {
             </ResponsiveContainer>
           </CardContent>
         </Card>
+        )}
       </div>
 
       {/* Top équipements avec le plus de pannes */}

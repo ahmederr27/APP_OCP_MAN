@@ -59,7 +59,7 @@ public class KpiDto {
     private long equipementsMaintenance;
 
     /** Taux de disponibilité des équipements en % */
-    private double tauxDisponibilite;
+    private double disponibilite;
 
     // -----------------------------------------------
     // KPIs Stock
@@ -70,6 +70,12 @@ public class KpiDto {
 
     /** Pièces en stock critique */
     private long piecesStockCritique;
+
+    /** Valeur totale du stock en DH */
+    private double valeurStockTotal;
+
+    /** MTTF - Mean Time To Failure en heures */
+    private double mttf;
 
     // -----------------------------------------------
     // Graphiques
