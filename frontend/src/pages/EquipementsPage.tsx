@@ -1,5 +1,6 @@
 // Page de gestion des équipements avec grille de cartes et scanner QR
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import QRCode from 'qrcode';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -50,6 +51,23 @@ import {
   type EquipementFilters,
 } from '@/types/equipement';
 import { getStatutEquipementClasses, formatDate, cn } from '@/lib/utils';
+
+// Composant QR Code généré côté frontend
+const QrCodeImage: React.FC<{ value: string; size?: number }> = ({ value, size = 192 }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (canvasRef.current) {
+      QRCode.toCanvas(canvasRef.current, value, {
+        width: size,
+        margin: 2,
+        color: { dark: '#1a1a1a', light: '#ffffff' },
+      });
+    }
+  }, [value, size]);
+
+  return <canvas ref={canvasRef} className="rounded-lg border" />;
+};
 
 // Schéma de validation
 const equipementSchema = z.object({
@@ -490,24 +508,17 @@ const EquipementsPage: React.FC = () => {
             <DialogTitle>QR Code — {selectedEquipement?.reference}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col items-center gap-4 py-4">
-            {selectedEquipement?.qrCode ? (
-              <img
-                src={selectedEquipement.qrCode}
-                alt={`QR Code ${selectedEquipement.reference}`}
-                className="w-48 h-48 border rounded-lg"
+            {selectedEquipement && (
+              <QrCodeImage
+                value={selectedEquipement.qrCode ?? `OCP-GMAO-${selectedEquipement.reference}`}
+                size={192}
               />
-            ) : (
-              <div className="w-48 h-48 border rounded-lg flex items-center justify-center bg-gray-50">
-                <div className="text-center">
-                  <QrCode className="h-12 w-12 text-gray-300 mx-auto mb-2" />
-                  <p className="text-xs text-gray-400">QR Code non disponible</p>
-                  <p className="text-xs text-gray-400">Généré par le backend</p>
-                </div>
-              </div>
             )}
             <div className="text-center">
               <p className="font-medium">{selectedEquipement?.nom}</p>
-              <p className="text-sm text-gray-500">{selectedEquipement?.reference}</p>
+              <p className="text-sm text-gray-500">
+                {selectedEquipement?.qrCode ?? `OCP-GMAO-${selectedEquipement?.reference}`}
+              </p>
               <Badge variant="secondary" className="mt-2">{selectedEquipement?.categorie}</Badge>
             </div>
           </div>
