@@ -86,17 +86,40 @@ export const changerStatutIntervention = async (
   return response.data.data;
 };
 
+// Couleurs FullCalendar par statut
+const COULEURS_STATUT: Record<string, string> = {
+  EN_ATTENTE: '#F59E0B',
+  EN_COURS:   '#3B82F6',
+  TERMINE:    '#10B981',
+  ANNULE:     '#EF4444',
+};
+
 /**
- * Récupération des interventions pour le calendrier
+ * Récupération des interventions pour le calendrier.
+ * Le backend renvoie des InterventionDto — on transforme ici en format FullCalendar.
  */
 export const getInterventionsCalendrier = async (
   mois: number,
   annee: number,
 ): Promise<InterventionCalendrier[]> => {
-  const response = await axiosInstance.get<ApiResponse<InterventionCalendrier[]>>(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const response = await axiosInstance.get<ApiResponse<any[]>>(
     `/interventions/calendrier?mois=${mois}&annee=${annee}`,
   );
-  return response.data.data;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (response.data.data ?? []).map((i: any): InterventionCalendrier => ({
+    id:    i.id,
+    title: i.titre ?? i.title ?? 'Intervention',
+    start: i.dateDebut ?? i.start,
+    end:   i.dateFin   ?? i.end,
+    color: COULEURS_STATUT[i.statut] ?? '#6B7280',
+    extendedProps: {
+      statut:     i.statut,
+      priorite:   i.priorite,
+      technicien: i.technicien?.nomComplet ?? i.technicien,
+      equipement: i.equipement?.nom ?? i.equipement ?? '',
+    },
+  }));
 };
 
 /**
