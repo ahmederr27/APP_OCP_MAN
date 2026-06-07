@@ -114,8 +114,8 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         {/* Logo et titre */}
         <div className="flex h-16 items-center justify-between px-4 border-b border-border gradient-ocp">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/20">
-              <Factory className="h-5 w-5 text-white" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">
+              <img src="/ocp-logo.png" alt="OCP" className="h-8 w-8 object-contain" />
             </div>
             <div>
               <p className="text-sm font-bold text-white">GMAO OCP</p>

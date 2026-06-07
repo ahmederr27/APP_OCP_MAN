@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, Factory, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -46,9 +46,7 @@ const LoginPage: React.FC = () => {
         <div className="max-w-md text-center">
           {/* Logo OCP */}
           <div className="mb-8 flex justify-center">
-            <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm">
-              <Factory className="h-12 w-12 text-white" />
-            </div>
+            <img src="/ocp-logo.png" alt="OCP Group" className="h-28 w-28 object-contain drop-shadow-lg" />
           </div>
 
           <h1 className="text-4xl font-bold mb-4">GMAO OCP</h1>
@@ -92,9 +90,7 @@ const LoginPage: React.FC = () => {
         <div className="w-full max-w-sm">
           {/* Logo mobile */}
           <div className="lg:hidden flex justify-center mb-8">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl gradient-ocp">
-              <Factory className="h-8 w-8 text-white" />
-            </div>
+            <img src="/ocp-logo.png" alt="OCP Group" className="h-16 w-16 object-contain" />
           </div>
 
           <div className="mb-8">
