@@ -29,6 +29,9 @@
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
   --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
 
+  /* Image de fond login — mode clair */
+  --login-bg: url('/bg-light.png');
+
   /* Variables shadcn/ui maintenues pour compatibilité */
   --input: 214.3 31.8% 91.4%;
   --ring: 148 100% 26%;
@@ -69,6 +72,9 @@
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.4);
+
+  /* Image de fond login — mode sombre */
+  --login-bg: url('/bg-dark.png');
 
   /* Variables shadcn/ui mode sombre */
   --primary: 148 60% 45%;

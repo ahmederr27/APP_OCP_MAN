@@ -66,11 +66,19 @@ const LoginPage: React.FC = () => {
       {/* ════════════════════════════════════════════
           PANNEAU GAUCHE 60% — Branding OCP
           ════════════════════════════════════════════ */}
-      <div className="hidden lg:flex lg:w-3/5 relative flex-col items-center justify-center gradient-ocp hex-pattern overflow-hidden">
-        {/* Cercles décoratifs en arrière-plan */}
+      <div
+        className="hidden md:flex md:w-3/5 relative flex-col items-center justify-center overflow-hidden"
+        style={{
+          backgroundImage: 'var(--login-bg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      >
+        {/* Overlay sombre pour lisibilité du texte */}
+        <div className="absolute inset-0 bg-black/40 dark:bg-black/60" />
+        {/* Cercles décoratifs */}
         <div className="absolute top-[-80px] right-[-80px] h-72 w-72 rounded-full bg-white/5" />
         <div className="absolute bottom-[-60px] left-[-60px] h-56 w-56 rounded-full bg-white/5" />
-        <div className="absolute top-1/2 left-[-40px] h-32 w-32 rounded-full bg-white/5 -translate-y-1/2" />
 
         {/* Contenu centré */}
         <div className="relative z-10 max-w-md px-12 text-center">
@@ -141,11 +149,11 @@ const LoginPage: React.FC = () => {
           ════════════════════════════════════════════ */}
       <div
         className="flex flex-1 flex-col items-center justify-center px-6 py-12 relative"
-        style={{ backgroundColor: 'var(--surface)' }}
+        style={{ backgroundColor: 'var(--surface)', backdropFilter: 'blur(0px)' }}
       >
         <div className="w-full max-w-sm">
           {/* Logo mobile uniquement */}
-          <div className="lg:hidden flex justify-center mb-8">
+          <div className="md:hidden flex justify-center mb-8">
             <img
               src="/ocp-logo.png"
               alt="OCP Group"
