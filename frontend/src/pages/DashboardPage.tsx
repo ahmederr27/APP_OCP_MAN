@@ -272,10 +272,7 @@ const DashboardPage: React.FC = () => {
         {/* Disponibilité */}
         <Card
           className="transition-all duration-200 hover:shadow-md hover:scale-[1.02]"
-          style={{
-            background: 'linear-gradient(135deg, rgba(16,185,129,0.08) 0%, rgba(5,150,105,0.12) 100%)',
-            borderColor: 'rgba(16,185,129,0.25)',
-          }}
+          style={{ borderColor: 'rgba(16,185,129,0.35)' }}
         >
           <CardContent className="p-5">
             <div className="flex items-center gap-4">
@@ -296,10 +293,7 @@ const DashboardPage: React.FC = () => {
         {/* MTTR */}
         <Card
           className="transition-all duration-200 hover:shadow-md hover:scale-[1.02]"
-          style={{
-            background: 'linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(37,99,235,0.12) 100%)',
-            borderColor: 'rgba(59,130,246,0.25)',
-          }}
+          style={{ borderColor: 'rgba(59,130,246,0.35)' }}
         >
           <CardContent className="p-5">
             <div className="flex items-center gap-4">
@@ -320,10 +314,7 @@ const DashboardPage: React.FC = () => {
         {/* Valeur du stock */}
         <Card
           className="transition-all duration-200 hover:shadow-md hover:scale-[1.02]"
-          style={{
-            background: 'linear-gradient(135deg, rgba(139,92,246,0.08) 0%, rgba(109,40,217,0.12) 100%)',
-            borderColor: 'rgba(139,92,246,0.25)',
-          }}
+          style={{ borderColor: 'rgba(139,92,246,0.35)' }}
         >
           <CardContent className="p-5">
             <div className="flex items-center gap-4">
