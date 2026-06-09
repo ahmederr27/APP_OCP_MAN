@@ -30,7 +30,7 @@
   --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
 
   /* Image de fond login — mode clair */
-  --login-bg: url('/bg-light.png');
+  --app-bg: url('/bg-light.png');
 
   /* Variables shadcn/ui maintenues pour compatibilité */
   --input: 214.3 31.8% 91.4%;
@@ -74,7 +74,7 @@
   --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.4);
 
   /* Image de fond login — mode sombre */
-  --login-bg: url('/bg-dark.png');
+  --app-bg: url('/bg-dark.png');
 
   /* Variables shadcn/ui mode sombre */
   --primary: 148 60% 45%;
@@ -112,6 +112,10 @@
   body {
     font-family: 'Inter', system-ui, sans-serif;
     background-color: var(--background);
+    background-image: var(--app-bg);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
     color: var(--text-primary);
     transition: background-color 0.3s ease, color 0.3s ease;
     font-feature-settings: "rlig" 1, "calt" 1;

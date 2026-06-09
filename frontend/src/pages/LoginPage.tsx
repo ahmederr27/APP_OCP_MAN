@@ -69,7 +69,7 @@ const LoginPage: React.FC = () => {
       <div
         className="hidden md:flex md:w-3/5 relative flex-col items-center justify-center overflow-hidden"
         style={{
-          backgroundImage: 'var(--login-bg)',
+          backgroundImage: 'var(--app-bg)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}

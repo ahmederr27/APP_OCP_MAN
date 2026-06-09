@@ -35,7 +35,7 @@ const Layout: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ backgroundColor: 'var(--background)' }}>
+    <div className="flex h-screen overflow-hidden" style={{ backgroundColor: 'transparent' }}>
       {/* Overlay mobile — ferme la sidebar au clic */}
       {sidebarOpen && (
         <div
@@ -54,7 +54,7 @@ const Layout: React.FC = () => {
         <Header onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
 
         {/* Zone de contenu scrollable */}
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto bg-black/10 dark:bg-black/30 backdrop-blur-[2px]">
           <div className="p-6 animate-fade-in">
             <Outlet />
           </div>
