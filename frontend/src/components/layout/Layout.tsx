@@ -54,7 +54,7 @@ const Layout: React.FC = () => {
         <Header onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
 
         {/* Zone de contenu scrollable */}
-        <main className="flex-1 overflow-y-auto bg-black/10 dark:bg-black/30 backdrop-blur-[2px]">
+        <main className="flex-1 overflow-y-auto">
           <div className="p-6 animate-fade-in">
             <Outlet />
           </div>

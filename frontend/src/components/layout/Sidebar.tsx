@@ -171,9 +171,11 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           isOpen ? 'translate-x-0' : '-translate-x-full',
         )}
         style={{
-          backgroundColor: 'var(--surface)',
-          borderColor: 'var(--border)',
-          boxShadow: isOpen ? 'var(--shadow-lg)' : 'none',
+          backgroundColor: 'rgba(255,255,255,0.72)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          borderColor: 'rgba(255,255,255,0.3)',
+          boxShadow: '2px 0 24px rgba(0,0,0,0.08)',
         }}
       >
         {/* ══════════════════════════════════════════
