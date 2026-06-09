@@ -405,7 +405,16 @@ const UsersPage: React.FC = () => {
       )}
 
       {/* Tableau des utilisateurs */}
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+      <div
+        className="rounded-xl overflow-hidden"
+        style={{
+          background: 'var(--glass-bg-card)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          border: '1px solid var(--glass-border)',
+          boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
+        }}
+      >
         <Table>
           <TableHeader>
             <TableRow className="bg-[var(--background)]">

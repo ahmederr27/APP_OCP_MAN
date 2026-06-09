@@ -86,13 +86,20 @@ const BoutonExport: React.FC<BoutonExportProps> = ({
       disabled={enChargement || desactive}
       onClick={handleClic}
       className={`
-        flex items-center gap-4 p-4 rounded-xl border bg-[var(--surface)]
+        flex items-center gap-4 p-4 rounded-xl
         transition-all text-left w-full
         disabled:opacity-60 disabled:cursor-not-allowed
         ${classesCouleur}
       `}
+      style={{
+        background: 'var(--glass-bg-card)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+        border: '1px solid var(--glass-border)',
+        boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
+      }}
     >
-      <div className="w-12 h-12 rounded-xl bg-[var(--surface)] border border-current/20 flex items-center justify-center flex-shrink-0 shadow-sm">
+      <div className="w-12 h-12 rounded-xl border border-current/20 flex items-center justify-center flex-shrink-0 shadow-sm">
         {enChargement ? (
           <Loader2 className="w-6 h-6 animate-spin" />
         ) : (
@@ -374,7 +381,16 @@ const RapportsPage: React.FC = () => {
               {/* Tableau récapitulatif */}
               <div className="mt-4">
                 <p className="text-sm font-semibold text-[var(--text-secondary)] mb-3">Tableau récapitulatif complet</p>
-                <div className="rounded-lg border border-[var(--border)] overflow-hidden">
+                <div
+                  className="rounded-lg overflow-hidden"
+                  style={{
+                    background: 'var(--glass-bg-card)',
+                    backdropFilter: 'blur(14px)',
+                    WebkitBackdropFilter: 'blur(14px)',
+                    border: '1px solid var(--glass-border)',
+                    boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
+                  }}
+                >
                   <table className="w-full text-sm">
                     <thead className="bg-[var(--background)]">
                       <tr>

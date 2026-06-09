@@ -187,7 +187,7 @@ const CalendrierPage: React.FC = () => {
       {/* En-tête */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Calendrier des interventions</h1>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Calendrier des interventions</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Planification et suivi des interventions par technicien
           </p>
@@ -215,7 +215,7 @@ const CalendrierPage: React.FC = () => {
               {legendeStatuts.map(({ couleur, label }) => (
                 <div key={label} className="flex items-center gap-2">
                   <div className={`h-3 w-3 rounded-full ${couleur}`} />
-                  <span className="text-sm text-gray-600">{label}</span>
+                  <span className="text-sm text-[var(--text-secondary)]">{label}</span>
                 </div>
               ))}
             </CardContent>
@@ -231,7 +231,7 @@ const CalendrierPage: React.FC = () => {
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Total</span>
+                <span className="text-[var(--text-secondary)]">Total</span>
                 <span className="font-medium">{calendarEvents.length}</span>
               </div>
               {legendeStatuts.map(({ statut, label }) => {
@@ -240,7 +240,7 @@ const CalendrierPage: React.FC = () => {
                 ).length;
                 return count > 0 ? (
                   <div key={statut} className="flex justify-between text-sm">
-                    <span className="text-gray-500">{label}</span>
+                    <span className="text-[var(--text-secondary)]">{label}</span>
                     <span className="font-medium">{count}</span>
                   </div>
                 ) : null;
@@ -258,9 +258,19 @@ const CalendrierPage: React.FC = () => {
                 .filter((e) => e.start && new Date(e.start) >= new Date())
                 .slice(0, 4)
                 .map((event) => (
-                  <div key={event.id} className="rounded-md bg-gray-50 p-2">
-                    <p className="text-xs font-medium text-gray-900 truncate">{event.title}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">
+                  <div
+                    key={event.id}
+                    className="rounded-md p-2"
+                    style={{
+                      background: 'var(--glass-bg-card)',
+                      backdropFilter: 'blur(14px)',
+                      WebkitBackdropFilter: 'blur(14px)',
+                      border: '1px solid var(--glass-border)',
+                      boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
+                    }}
+                  >
+                    <p className="text-xs font-medium text-[var(--text-primary)] truncate">{event.title}</p>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
                       {new Date(event.start).toLocaleDateString('fr-FR', {
                         day: 'numeric',
                         month: 'short',
@@ -269,7 +279,7 @@ const CalendrierPage: React.FC = () => {
                   </div>
                 ))}
               {calendarEvents.filter((e) => e.start && new Date(e.start) >= new Date()).length === 0 && (
-                <p className="text-xs text-gray-400 text-center py-2">Aucune intervention planifiée</p>
+                <p className="text-xs text-[var(--text-muted)] text-center py-2">Aucune intervention planifiée</p>
               )}
             </CardContent>
           </Card>
@@ -318,12 +328,12 @@ const CalendrierPage: React.FC = () => {
           {selectedEvent && (
             <div className="space-y-4">
               <div>
-                <p className="text-xs font-medium text-gray-500">Titre</p>
-                <p className="font-semibold text-gray-900 mt-0.5">{selectedEvent.titre}</p>
+                <p className="text-xs font-medium text-[var(--text-secondary)]">Titre</p>
+                <p className="font-semibold text-[var(--text-primary)] mt-0.5">{selectedEvent.titre}</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs font-medium text-gray-500 mb-1">Statut</p>
+                  <p className="text-xs font-medium text-[var(--text-secondary)] mb-1">Statut</p>
                   <span
                     className={cn(
                       'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold',
@@ -334,7 +344,7 @@ const CalendrierPage: React.FC = () => {
                   </span>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 mb-1">Priorité</p>
+                  <p className="text-xs font-medium text-[var(--text-secondary)] mb-1">Priorité</p>
                   <span
                     className={cn(
                       'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold',
@@ -346,18 +356,18 @@ const CalendrierPage: React.FC = () => {
                 </div>
               </div>
               <div>
-                <p className="text-xs font-medium text-gray-500">Équipement</p>
+                <p className="text-xs font-medium text-[var(--text-secondary)]">Équipement</p>
                 <p className="text-sm mt-0.5">{selectedEvent.equipement}</p>
               </div>
               {selectedEvent.technicien && (
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Technicien assigné</p>
+                  <p className="text-xs font-medium text-[var(--text-secondary)]">Technicien assigné</p>
                   <p className="text-sm mt-0.5">{selectedEvent.technicien}</p>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Début</p>
+                  <p className="text-xs font-medium text-[var(--text-secondary)]">Début</p>
                   <p className="text-sm mt-0.5">
                     {new Date(selectedEvent.start).toLocaleString('fr-FR', {
                       dateStyle: 'short',
@@ -367,7 +377,7 @@ const CalendrierPage: React.FC = () => {
                 </div>
                 {selectedEvent.end && (
                   <div>
-                    <p className="text-xs font-medium text-gray-500">Fin</p>
+                    <p className="text-xs font-medium text-[var(--text-secondary)]">Fin</p>
                     <p className="text-sm mt-0.5">
                       {new Date(selectedEvent.end).toLocaleString('fr-FR', {
                         dateStyle: 'short',

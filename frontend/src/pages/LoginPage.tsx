@@ -149,7 +149,12 @@ const LoginPage: React.FC = () => {
           ════════════════════════════════════════════ */}
       <div
         className="flex flex-1 flex-col items-center justify-center px-6 py-12 relative"
-        style={{ backgroundColor: 'var(--surface)', backdropFilter: 'blur(0px)' }}
+        style={{
+          background: 'var(--glass-bg)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          borderLeft: '1px solid var(--glass-border)',
+        }}
       >
         <div className="w-full max-w-sm">
           {/* Logo mobile uniquement */}
@@ -299,10 +304,13 @@ const LoginPage: React.FC = () => {
 
           {/* Comptes de démonstration */}
           <div
-            className="mt-8 rounded-xl border p-4"
+            className="mt-8 rounded-xl p-4"
             style={{
-              borderColor: 'var(--border)',
-              backgroundColor: 'var(--surface-2)',
+              background: 'var(--glass-bg-card)',
+              backdropFilter: 'blur(14px)',
+              WebkitBackdropFilter: 'blur(14px)',
+              border: '1px solid var(--glass-border)',
+              boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
             }}
           >
             <p
@@ -348,7 +356,7 @@ const LoginPage: React.FC = () => {
               <code
                 className="rounded px-1.5 py-0.5 font-mono text-[11px]"
                 style={{
-                  backgroundColor: 'var(--surface)',
+                  backgroundColor: 'var(--glass-bg-card)',
                   color: 'var(--ocp-green)',
                 }}
               >
