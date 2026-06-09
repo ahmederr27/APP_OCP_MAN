@@ -31,27 +31,29 @@ const iconeParType = (type: TypeNotification) => {
   }
 };
 
-// ----- Couleur de fond selon le type (compatible dark mode) -----
-const fondParType = (type: TypeNotification): string => {
+// ----- Couleur de bordure selon le type pour les non-lues -----
+const bordureParType = (type: TypeNotification): string => {
   switch (type) {
-    case TypeNotification.STOCK_CRITIQUE:
-      return 'bg-orange-500/10 border-orange-500/30 dark:bg-orange-500/10 dark:border-orange-500/25';
-    case TypeNotification.INTERVENTION_CREEE:
-      return 'bg-blue-500/10 border-blue-500/30 dark:bg-blue-500/10 dark:border-blue-500/25';
-    case TypeNotification.INTERVENTION_ASSIGNEE:
-      return 'bg-purple-500/10 border-purple-500/30 dark:bg-purple-500/10 dark:border-purple-500/25';
-    case TypeNotification.INTERVENTION_TERMINEE:
-      return 'bg-green-500/10 border-green-500/30 dark:bg-green-500/10 dark:border-green-500/25';
-    case TypeNotification.MAINTENANCE_PLANIFIEE:
-      return 'bg-yellow-500/10 border-yellow-500/30 dark:bg-yellow-500/10 dark:border-yellow-500/25';
-    default:
-      return 'bg-[var(--background)] border-[var(--border)]';
+    case TypeNotification.STOCK_CRITIQUE:       return 'rgba(249,115,22,0.5)';
+    case TypeNotification.INTERVENTION_CREEE:   return 'rgba(59,130,246,0.5)';
+    case TypeNotification.INTERVENTION_ASSIGNEE:return 'rgba(168,85,247,0.5)';
+    case TypeNotification.INTERVENTION_TERMINEE:return 'rgba(34,197,94,0.5)';
+    case TypeNotification.MAINTENANCE_PLANIFIEE:return 'rgba(234,179,8,0.5)';
+    default:                                    return 'var(--glass-border)';
   }
 };
 
 // ----- Carte squelette de chargement -----
 const SkeletonCard: React.FC = () => (
-  <div className="flex items-start gap-4 p-4 border border-[var(--border)] rounded-xl animate-pulse bg-[var(--surface)]">
+  <div
+    className="flex items-start gap-4 p-4 border rounded-xl animate-pulse"
+    style={{
+      background: 'var(--glass-bg-card)',
+      backdropFilter: 'blur(14px)',
+      WebkitBackdropFilter: 'blur(14px)',
+      borderColor: 'var(--glass-border)',
+    }}
+  >
     <div className="w-10 h-10 rounded-full bg-[var(--surface-2)] flex-shrink-0" />
     <div className="flex-1 space-y-2">
       <div className="h-4 bg-[var(--surface-2)] rounded w-3/4" />
@@ -77,10 +79,14 @@ const CarteNotification: React.FC<CarteNotificationProps> = ({
 
   return (
     <div
-      className={cn(
-        'flex items-start gap-4 p-4 border rounded-xl transition-all cursor-pointer hover:shadow-sm',
-        notification.lu ? 'bg-[var(--surface)] border-[var(--border)]' : fondParType(type),
-      )}
+      className="flex items-start gap-4 p-4 border rounded-xl transition-all cursor-pointer hover:shadow-sm"
+      style={{
+        background: 'var(--glass-bg-card)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+        borderColor: notification.lu ? 'var(--glass-border)' : bordureParType(type),
+        boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
+      }}
       onClick={() => !notification.lu && onMarquerLu(notification.id)}
       role="button"
       tabIndex={0}
