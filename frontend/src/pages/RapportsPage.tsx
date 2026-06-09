@@ -86,13 +86,13 @@ const BoutonExport: React.FC<BoutonExportProps> = ({
       disabled={enChargement || desactive}
       onClick={handleClic}
       className={`
-        flex items-center gap-4 p-4 rounded-xl border bg-white
+        flex items-center gap-4 p-4 rounded-xl border bg-[var(--surface)]
         transition-all text-left w-full
         disabled:opacity-60 disabled:cursor-not-allowed
         ${classesCouleur}
       `}
     >
-      <div className="w-12 h-12 rounded-xl bg-white border border-current/20 flex items-center justify-center flex-shrink-0 shadow-sm">
+      <div className="w-12 h-12 rounded-xl bg-[var(--surface)] border border-current/20 flex items-center justify-center flex-shrink-0 shadow-sm">
         {enChargement ? (
           <Loader2 className="w-6 h-6 animate-spin" />
         ) : (
@@ -100,10 +100,10 @@ const BoutonExport: React.FC<BoutonExportProps> = ({
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-gray-900 text-sm">{label}</p>
-        <p className="text-xs text-gray-500 mt-0.5">{description}</p>
+        <p className="font-semibold text-[var(--text-primary)] text-sm">{label}</p>
+        <p className="text-xs text-[var(--text-secondary)] mt-0.5">{description}</p>
       </div>
-      <Download className="w-4 h-4 flex-shrink-0 text-gray-400" />
+      <Download className="w-4 h-4 flex-shrink-0 text-[var(--text-muted)]" />
     </button>
   );
 };
@@ -176,8 +176,8 @@ const RapportsPage: React.FC = () => {
           <BarChart3 className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Rapports & Exports</h1>
-          <p className="text-sm text-gray-500">
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Rapports & Exports</h1>
+          <p className="text-sm text-[var(--text-secondary)]">
             Générez et téléchargez les rapports au format PDF ou Excel
           </p>
         </div>
@@ -276,9 +276,9 @@ const RapportsPage: React.FC = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="p-3 bg-gray-50 rounded-lg border border-gray-100 text-sm text-gray-600">
-              <p className="font-medium text-gray-900 mb-1">Contenu de l'export stock</p>
-              <ul className="space-y-1 text-xs text-gray-500">
+            <div className="p-3 bg-[var(--background)] rounded-lg border border-[var(--border)] text-sm text-[var(--text-secondary)]">
+              <p className="font-medium text-[var(--text-primary)] mb-1">Contenu de l'export stock</p>
+              <ul className="space-y-1 text-xs text-[var(--text-secondary)]">
                 {[
                   'Référence et désignation de chaque pièce',
                   'Quantité en stock et seuil minimum',
@@ -320,9 +320,9 @@ const RapportsPage: React.FC = () => {
           {kpisChargement ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="p-4 border rounded-xl animate-pulse space-y-2">
-                  <div className="h-3 bg-gray-100 rounded w-3/4" />
-                  <div className="h-6 bg-gray-200 rounded w-1/2" />
+                <div key={i} className="p-4 border border-[var(--border)] rounded-xl animate-pulse space-y-2">
+                  <div className="h-3 bg-[var(--background)] rounded w-3/4" />
+                  <div className="h-6 bg-[var(--surface-2)] rounded w-1/2" />
                 </div>
               ))}
             </div>
@@ -363,7 +363,7 @@ const RapportsPage: React.FC = () => {
                   },
                 ].map(({ label, valeur, couleur, fond }) => (
                   <div key={label} className={`p-4 rounded-xl border ${fond}`}>
-                    <p className="text-xs text-gray-500 mb-1">{label}</p>
+                    <p className="text-xs text-[var(--text-secondary)] mb-1">{label}</p>
                     <p className={`text-2xl font-bold ${couleur}`}>{valeur}</p>
                   </div>
                 ))}
@@ -373,17 +373,17 @@ const RapportsPage: React.FC = () => {
 
               {/* Tableau récapitulatif */}
               <div className="mt-4">
-                <p className="text-sm font-semibold text-gray-700 mb-3">Tableau récapitulatif complet</p>
-                <div className="rounded-lg border border-gray-200 overflow-hidden">
+                <p className="text-sm font-semibold text-[var(--text-secondary)] mb-3">Tableau récapitulatif complet</p>
+                <div className="rounded-lg border border-[var(--border)] overflow-hidden">
                   <table className="w-full text-sm">
-                    <thead className="bg-gray-50">
+                    <thead className="bg-[var(--background)]">
                       <tr>
-                        <th className="text-left px-4 py-2.5 font-medium text-gray-600">Indicateur</th>
-                        <th className="text-right px-4 py-2.5 font-medium text-gray-600">Valeur</th>
-                        <th className="text-left px-4 py-2.5 font-medium text-gray-600">Unité</th>
+                        <th className="text-left px-4 py-2.5 font-medium text-[var(--text-secondary)]">Indicateur</th>
+                        <th className="text-right px-4 py-2.5 font-medium text-[var(--text-secondary)]">Valeur</th>
+                        <th className="text-left px-4 py-2.5 font-medium text-[var(--text-secondary)]">Unité</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-[var(--border)]">
                       {[
                         { indicateur: 'Total interventions', valeur: kpis?.totalInterventions, unite: 'interventions' },
                         { indicateur: 'Interventions en cours', valeur: kpis?.interventionsEnCours, unite: 'interventions' },
@@ -399,12 +399,12 @@ const RapportsPage: React.FC = () => {
                         { indicateur: 'Pièces en stock critique', valeur: kpis?.piecesStockCritique, unite: 'pièces' },
                         { indicateur: 'Valeur totale du stock', valeur: kpis ? formatPrix(kpis.valeurStockTotal) : undefined, unite: '' },
                       ].map(({ indicateur, valeur, unite }) => (
-                        <tr key={indicateur} className="hover:bg-gray-50/50">
-                          <td className="px-4 py-2.5 text-gray-700">{indicateur}</td>
-                          <td className="px-4 py-2.5 text-right font-semibold text-gray-900">
+                        <tr key={indicateur} className="hover:bg-[var(--background)]">
+                          <td className="px-4 py-2.5 text-[var(--text-secondary)]">{indicateur}</td>
+                          <td className="px-4 py-2.5 text-right font-semibold text-[var(--text-primary)]">
                             {valeur ?? '—'}
                           </td>
-                          <td className="px-4 py-2.5 text-gray-500 text-xs">{unite}</td>
+                          <td className="px-4 py-2.5 text-[var(--text-secondary)] text-xs">{unite}</td>
                         </tr>
                       ))}
                     </tbody>

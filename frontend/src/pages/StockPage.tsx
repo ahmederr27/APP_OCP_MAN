@@ -194,7 +194,7 @@ const StockPage: React.FC = () => {
       {/* En-tête */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Stock & Pièces de rechange</h1>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Stock & Pièces de rechange</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Gestion de l'inventaire et des mouvements de stock
           </p>
@@ -244,7 +244,7 @@ const StockPage: React.FC = () => {
       {/* Filtres */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
           <Input
             placeholder="Rechercher une pièce..."
             value={searchInput}
@@ -259,7 +259,7 @@ const StockPage: React.FC = () => {
           }
         >
           <SelectTrigger className="w-full sm:w-44">
-            <Filter className="mr-2 h-4 w-4 text-gray-400" />
+            <Filter className="mr-2 h-4 w-4 text-[var(--text-muted)]" />
             <SelectValue placeholder="Catégorie" />
           </SelectTrigger>
           <SelectContent>
@@ -310,8 +310,8 @@ const StockPage: React.FC = () => {
             </div>
           ) : pieces.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48">
-              <Package className="h-12 w-12 text-gray-300 mb-3" />
-              <p className="text-gray-500">Aucune pièce trouvée</p>
+              <Package className="h-12 w-12 text-[var(--text-muted)] mb-3" />
+              <p className="text-[var(--text-secondary)]">Aucune pièce trouvée</p>
             </div>
           ) : (
             <Table>
@@ -346,7 +346,7 @@ const StockPage: React.FC = () => {
                         <span
                           className={cn(
                             'font-bold',
-                            critique ? 'text-red-600' : 'text-gray-900',
+                            critique ? 'text-red-600' : 'text-[var(--text-primary)]',
                           )}
                         >
                           {piece.quantiteStock}
@@ -355,14 +355,14 @@ const StockPage: React.FC = () => {
                           <AlertTriangle className="inline-block ml-1.5 h-4 w-4 text-red-500" />
                         )}
                       </TableCell>
-                      <TableCell className="text-center text-gray-500">
+                      <TableCell className="text-center text-[var(--text-secondary)]">
                         {piece.seuilMinimum}
                       </TableCell>
-                      <TableCell className="text-gray-600 text-sm">{piece.unite}</TableCell>
+                      <TableCell className="text-[var(--text-secondary)] text-sm">{piece.unite}</TableCell>
                       <TableCell className="text-right font-medium text-sm">
                         {formatPrix(piece.prixUnitaire)}
                       </TableCell>
-                      <TableCell className="text-sm text-gray-500">
+                      <TableCell className="text-sm text-[var(--text-secondary)]">
                         {piece.fournisseur?.nom ?? '—'}
                       </TableCell>
                       <TableCell>

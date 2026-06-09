@@ -10,35 +10,37 @@ interface ThemeStore {
   setTheme: (theme: Theme) => void;
 }
 
-/**
- * Store de thème persisté dans localStorage
- * Synchronise la classe CSS 'dark' sur le document
- */
+// Applique la classe dark sur <html> immédiatement
+const applyTheme = (theme: Theme) => {
+  const root = document.documentElement;
+  if (theme === 'dark') {
+    root.classList.add('dark');
+  } else {
+    root.classList.remove('dark');
+  }
+};
+
 export const useThemeStore = create<ThemeStore>()(
   persist(
     (set, get) => ({
       theme: 'light',
 
-      // Basculer entre clair et sombre
       toggleTheme: () => {
-        const prochainTheme: Theme = get().theme === 'light' ? 'dark' : 'light';
-        set({ theme: prochainTheme });
-        document.documentElement.classList.toggle('dark', prochainTheme === 'dark');
+        const newTheme: Theme = get().theme === 'light' ? 'dark' : 'light';
+        applyTheme(newTheme);
+        set({ theme: newTheme });
       },
 
-      // Définir explicitement le thème
       setTheme: (theme: Theme) => {
+        applyTheme(theme);
         set({ theme });
-        document.documentElement.classList.toggle('dark', theme === 'dark');
       },
     }),
     {
-      name: 'ocp-gmao-theme', // Clé dans localStorage
-      // Appliquer le thème au rechargement de la page
+      name: 'app-ocp-theme',
       onRehydrateStorage: () => (state) => {
-        if (state) {
-          document.documentElement.classList.toggle('dark', state.theme === 'dark');
-        }
+        // Applique le thème sauvegardé au chargement de la page
+        if (state) applyTheme(state.theme);
       },
     }
   )

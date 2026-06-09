@@ -185,7 +185,7 @@ const FormulaireUtilisateurComp: React.FC<FormulaireUtilisateurProps> = ({
           type="email"
           placeholder="utilisateur@ocp.ma"
           readOnly={modeModification}
-          className={cn(errors.email && 'border-red-500', modeModification && 'bg-gray-50 text-gray-500')}
+          className={cn(errors.email && 'border-red-500', modeModification && 'bg-[var(--background)] text-[var(--text-secondary)]')}
           {...register('email')}
         />
         {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
@@ -366,8 +366,8 @@ const UsersPage: React.FC = () => {
             <Users className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Utilisateurs</h1>
-            <p className="text-sm text-gray-500">{utilisateurs.length} utilisateur{utilisateurs.length > 1 ? 's' : ''} enregistré{utilisateurs.length > 1 ? 's' : ''}</p>
+            <h1 className="text-2xl font-bold text-[var(--text-primary)]">Utilisateurs</h1>
+            <p className="text-sm text-[var(--text-secondary)]">{utilisateurs.length} utilisateur{utilisateurs.length > 1 ? 's' : ''} enregistré{utilisateurs.length > 1 ? 's' : ''}</p>
           </div>
         </div>
 
@@ -387,7 +387,7 @@ const UsersPage: React.FC = () => {
 
       {/* Barre de recherche */}
       <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
         <Input
           placeholder="Rechercher un utilisateur…"
           className="pl-9"
@@ -405,10 +405,10 @@ const UsersPage: React.FC = () => {
       )}
 
       {/* Tableau des utilisateurs */}
-      <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
         <Table>
           <TableHeader>
-            <TableRow className="bg-gray-50">
+            <TableRow className="bg-[var(--background)]">
               <TableHead>Utilisateur</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Rôle</TableHead>
@@ -424,7 +424,7 @@ const UsersPage: React.FC = () => {
                   <TableRow key={i}>
                     {Array.from({ length: 7 }).map((__, j) => (
                       <TableCell key={j}>
-                        <div className="h-4 bg-gray-100 rounded animate-pulse" />
+                        <div className="h-4 bg-[var(--background)] rounded animate-pulse" />
                       </TableCell>
                     ))}
                   </TableRow>
@@ -432,7 +432,7 @@ const UsersPage: React.FC = () => {
               : utilisateursFiltres.map((utilisateur) => {
                   const role = utilisateur.role as Role;
                   return (
-                    <TableRow key={utilisateur.id} className="hover:bg-gray-50/50">
+                    <TableRow key={utilisateur.id} className="hover:bg-[var(--background)]">
                       {/* Avatar + Nom */}
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -445,7 +445,7 @@ const UsersPage: React.FC = () => {
                             {getInitiales(utilisateur.prenom, utilisateur.nom)}
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-gray-900">
+                            <p className="text-sm font-medium text-[var(--text-primary)]">
                               {utilisateur.prenom} {utilisateur.nom}
                             </p>
                           </div>
@@ -453,7 +453,7 @@ const UsersPage: React.FC = () => {
                       </TableCell>
 
                       {/* Email */}
-                      <TableCell className="text-sm text-gray-600">{utilisateur.email}</TableCell>
+                      <TableCell className="text-sm text-[var(--text-secondary)]">{utilisateur.email}</TableCell>
 
                       {/* Rôle */}
                       <TableCell>
@@ -463,7 +463,7 @@ const UsersPage: React.FC = () => {
                       </TableCell>
 
                       {/* Téléphone */}
-                      <TableCell className="text-sm text-gray-600">
+                      <TableCell className="text-sm text-[var(--text-secondary)]">
                         {utilisateur.telephone ?? '—'}
                       </TableCell>
 
@@ -474,7 +474,7 @@ const UsersPage: React.FC = () => {
                             'text-xs border',
                             utilisateur.actif
                               ? 'bg-green-100 text-green-800 border-green-300'
-                              : 'bg-gray-100 text-gray-600 border-gray-300',
+                              : 'bg-[var(--surface-2)] text-[var(--text-secondary)] border-[var(--border)]',
                           )}
                         >
                           {utilisateur.actif ? 'Actif' : 'Inactif'}
@@ -482,7 +482,7 @@ const UsersPage: React.FC = () => {
                       </TableCell>
 
                       {/* Date création */}
-                      <TableCell className="text-sm text-gray-500">
+                      <TableCell className="text-sm text-[var(--text-secondary)]">
                         {formatDate(utilisateur.createdAt)}
                       </TableCell>
 
@@ -543,7 +543,7 @@ const UsersPage: React.FC = () => {
 
             {!isLoading && utilisateursFiltres.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-12 text-gray-400 text-sm">
+                <TableCell colSpan={7} className="text-center py-12 text-[var(--text-muted)] text-sm">
                   Aucun utilisateur trouvé
                 </TableCell>
               </TableRow>

@@ -102,7 +102,7 @@ const ChampMotDePasse: React.FC<ChampMotDePasseProps> = ({
         />
         <button
           type="button"
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
           onClick={() => setVisible((v) => !v)}
         >
           {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -223,7 +223,7 @@ const ProfilePage: React.FC = () => {
 
             {/* Informations principales */}
             <div className="flex-1 text-center sm:text-left">
-              <h2 className="text-2xl font-bold text-gray-900">
+              <h2 className="text-2xl font-bold text-[var(--text-primary)]">
                 {user.prenom} {user.nom}
               </h2>
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2">
@@ -236,7 +236,7 @@ const ProfilePage: React.FC = () => {
               </div>
 
               {/* Détails complémentaires */}
-              <div className="flex flex-wrap justify-center sm:justify-start gap-4 mt-3 text-sm text-gray-500">
+              <div className="flex flex-wrap justify-center sm:justify-start gap-4 mt-3 text-sm text-[var(--text-secondary)]">
                 <span className="flex items-center gap-1.5">
                   <Mail className="w-4 h-4" />
                   {user.email}
@@ -314,8 +314,8 @@ const ProfilePage: React.FC = () => {
             {/* Champ email en lecture seule */}
             <div className="space-y-1">
               <Label htmlFor="email-ro">Email</Label>
-              <Input id="email-ro" value={user.email} readOnly className="bg-gray-50 text-gray-500 cursor-not-allowed" />
-              <p className="text-xs text-gray-400">L'adresse email ne peut pas être modifiée.</p>
+              <Input id="email-ro" value={user.email} readOnly className="bg-[var(--background)] text-[var(--text-secondary)] cursor-not-allowed" />
+              <p className="text-xs text-[var(--text-muted)]">L'adresse email ne peut pas être modifiée.</p>
             </div>
 
             <div className="flex justify-end">

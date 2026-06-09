@@ -101,10 +101,10 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle }) => {
     <header
       className="sticky top-0 z-10 flex h-16 items-center justify-between border-b px-4 transition-colors duration-300"
       style={{
-        backgroundColor: 'rgba(255,255,255,0.72)',
+        backgroundColor: 'var(--glass-bg)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
-        borderColor: 'rgba(255,255,255,0.3)',
+        borderColor: 'var(--glass-border)',
         boxShadow: '0 1px 20px rgba(0,0,0,0.06)',
       }}
     >

@@ -8,10 +8,10 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
       ref={ref}
       className={cn('rounded-xl border text-card-foreground', className)}
       style={{
-        background: 'rgba(255,255,255,0.75)',
+        background: 'var(--glass-bg-card)',
         backdropFilter: 'blur(14px)',
         WebkitBackdropFilter: 'blur(14px)',
-        border: '1px solid rgba(255,255,255,0.4)',
+        border: '1px solid var(--glass-border)',
         boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
         ...style,
       }}

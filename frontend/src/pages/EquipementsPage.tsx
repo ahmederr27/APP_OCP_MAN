@@ -109,8 +109,8 @@ const EquipementCard: React.FC<EquipementCardProps> = ({
       <CardHeader className={cn('rounded-t-lg pb-3 border-b', headerColors[equipement.statut])}>
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-gray-900 truncate">{equipement.nom}</h3>
-            <p className="text-xs text-gray-500 font-mono mt-0.5">{equipement.reference}</p>
+            <h3 className="font-semibold text-[var(--text-primary)] truncate">{equipement.nom}</h3>
+            <p className="text-xs text-[var(--text-secondary)] font-mono mt-0.5">{equipement.reference}</p>
           </div>
           <span
             className={cn(
@@ -123,17 +123,17 @@ const EquipementCard: React.FC<EquipementCardProps> = ({
         </div>
       </CardHeader>
       <CardContent className="p-4 space-y-2">
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <Tag className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+        <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+          <Tag className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
           <span>{equipement.categorie}</span>
         </div>
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <MapPin className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+        <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+          <MapPin className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
           <span className="truncate">{equipement.localisation}</span>
         </div>
         {equipement.marque && (
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <Factory className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+          <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+            <Factory className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
             <span>
               {equipement.marque}
               {equipement.modele && ` — ${equipement.modele}`}
@@ -141,8 +141,8 @@ const EquipementCard: React.FC<EquipementCardProps> = ({
           </div>
         )}
         {equipement.dateInstallation && (
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <Calendar className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+          <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+            <Calendar className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
             <span>Installé le {formatDate(equipement.dateInstallation)}</span>
           </div>
         )}
@@ -351,7 +351,7 @@ const EquipementsPage: React.FC = () => {
       {/* En-tête */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Équipements</h1>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Équipements</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Inventaire et suivi des équipements de la laverie
           </p>
@@ -366,14 +366,14 @@ const EquipementsPage: React.FC = () => {
       {pageData && (
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: 'Total', value: pageData.totalElements, color: 'text-gray-900' },
+            { label: 'Total', value: pageData.totalElements, color: 'text-[var(--text-primary)]' },
             { label: 'Actifs', value: equipements.filter(e => e.statut === StatutEquipement.ACTIF).length, color: 'text-green-600' },
             { label: 'En panne', value: equipements.filter(e => e.statut === StatutEquipement.EN_PANNE).length, color: 'text-red-600' },
           ].map((stat) => (
             <Card key={stat.label}>
               <CardContent className="p-4 text-center">
                 <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
-                <p className="text-xs text-gray-500 mt-1">{stat.label}</p>
+                <p className="text-xs text-[var(--text-secondary)] mt-1">{stat.label}</p>
               </CardContent>
             </Card>
           ))}
@@ -383,7 +383,7 @@ const EquipementsPage: React.FC = () => {
       {/* Filtres */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
           <Input
             placeholder="Rechercher un équipement..."
             value={searchInput}
@@ -402,7 +402,7 @@ const EquipementsPage: React.FC = () => {
           }
         >
           <SelectTrigger className="w-full sm:w-44">
-            <Filter className="mr-2 h-4 w-4 text-gray-400" />
+            <Filter className="mr-2 h-4 w-4 text-[var(--text-muted)]" />
             <SelectValue placeholder="Statut" />
           </SelectTrigger>
           <SelectContent>
@@ -437,8 +437,8 @@ const EquipementsPage: React.FC = () => {
         </div>
       ) : equipements.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-48 text-center rounded-lg border border-dashed">
-          <Factory className="h-12 w-12 text-gray-300 mb-3" />
-          <p className="text-gray-500 font-medium">Aucun équipement trouvé</p>
+          <Factory className="h-12 w-12 text-[var(--text-muted)] mb-3" />
+          <p className="text-[var(--text-secondary)] font-medium">Aucun équipement trouvé</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -516,7 +516,7 @@ const EquipementsPage: React.FC = () => {
             )}
             <div className="text-center">
               <p className="font-medium">{selectedEquipement?.nom}</p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-[var(--text-secondary)]">
                 {selectedEquipement?.qrCode ?? `OCP-GMAO-${selectedEquipement?.reference}`}
               </p>
               <Badge variant="secondary" className="mt-2">{selectedEquipement?.categorie}</Badge>

@@ -20,15 +20,15 @@ interface ToggleProps {
 const Toggle: React.FC<ToggleProps> = ({ active, onChange, label, description }) => (
   <div className="flex items-center justify-between py-2">
     <div>
-      <p className="text-sm font-medium text-gray-900">{label}</p>
-      {description && <p className="text-xs text-gray-500 mt-0.5">{description}</p>}
+      <p className="text-sm font-medium text-[var(--text-primary)]">{label}</p>
+      {description && <p className="text-xs text-[var(--text-secondary)] mt-0.5">{description}</p>}
     </div>
     <button
       type="button"
       onClick={() => onChange(!active)}
       className={cn(
         'relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
-        active ? 'bg-blue-600' : 'bg-gray-200',
+        active ? 'bg-blue-600' : 'bg-[var(--surface-2)]',
       )}
       aria-checked={active}
       role="switch"
@@ -63,12 +63,12 @@ const ParametresPage: React.FC = () => {
     <div className="space-y-6 max-w-3xl mx-auto">
       {/* En-tête */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gray-800 flex items-center justify-center">
+        <div className="w-10 h-10 rounded-xl bg-[var(--surface-2)] flex items-center justify-center">
           <Settings className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Paramètres système</h1>
-          <p className="text-sm text-gray-500">Configuration générale de l'application GMAO</p>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Paramètres système</h1>
+          <p className="text-sm text-[var(--text-secondary)]">Configuration générale de l'application GMAO</p>
         </div>
       </div>
 
@@ -86,7 +86,7 @@ const ParametresPage: React.FC = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Settings className="w-5 h-5 text-gray-600" />
+            <Settings className="w-5 h-5 text-[var(--text-secondary)]" />
             Paramètres généraux
           </CardTitle>
           <CardDescription>Informations de base de l'application</CardDescription>
@@ -108,9 +108,9 @@ const ParametresPage: React.FC = () => {
               id="site"
               value="Laverie de Benguerir — MIG/B/L"
               readOnly
-              className="bg-gray-50 text-gray-500 cursor-not-allowed"
+              className="bg-[var(--background)] text-[var(--text-secondary)] cursor-not-allowed"
             />
-            <p className="text-xs text-gray-400">Le site ne peut pas être modifié.</p>
+            <p className="text-xs text-[var(--text-muted)]">Le site ne peut pas être modifié.</p>
           </div>
 
           <div className="space-y-1">
@@ -119,7 +119,7 @@ const ParametresPage: React.FC = () => {
               id="version"
               value="1.0.0"
               readOnly
-              className="bg-gray-50 text-gray-500 cursor-not-allowed"
+              className="bg-[var(--background)] text-[var(--text-secondary)] cursor-not-allowed"
             />
           </div>
 
@@ -143,10 +143,10 @@ const ParametresPage: React.FC = () => {
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Durée de session JWT */}
-          <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 border border-gray-100">
+          <div className="flex items-center justify-between p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
             <div>
-              <p className="text-sm font-medium text-gray-900">Durée de session JWT</p>
-              <p className="text-xs text-gray-500">Expiration du token d'accès</p>
+              <p className="text-sm font-medium text-[var(--text-primary)]">Durée de session JWT</p>
+              <p className="text-xs text-[var(--text-secondary)]">Expiration du token d'accès</p>
             </div>
             <span className="text-sm font-semibold text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
               24 heures
@@ -154,10 +154,10 @@ const ParametresPage: React.FC = () => {
           </div>
 
           {/* Refresh token */}
-          <div className="flex items-center justify-between p-3 rounded-lg bg-gray-50 border border-gray-100">
+          <div className="flex items-center justify-between p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
             <div>
-              <p className="text-sm font-medium text-gray-900">Durée du refresh token</p>
-              <p className="text-xs text-gray-500">Renouvellement automatique de session</p>
+              <p className="text-sm font-medium text-[var(--text-primary)]">Durée du refresh token</p>
+              <p className="text-xs text-[var(--text-secondary)]">Renouvellement automatique de session</p>
             </div>
             <span className="text-sm font-semibold text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
               7 jours
@@ -168,8 +168,8 @@ const ParametresPage: React.FC = () => {
 
           {/* Politique de mot de passe */}
           <div>
-            <p className="text-sm font-semibold text-gray-900 mb-2">Politique de mot de passe</p>
-            <ul className="space-y-1.5 text-sm text-gray-600">
+            <p className="text-sm font-semibold text-[var(--text-primary)] mb-2">Politique de mot de passe</p>
+            <ul className="space-y-1.5 text-sm text-[var(--text-secondary)]">
               {[
                 'Minimum 8 caractères',
                 'Au moins une lettre majuscule',
@@ -241,9 +241,9 @@ const ParametresPage: React.FC = () => {
                 onChange={(e) => setSeuilAlerte(e.target.value)}
                 className="w-28"
               />
-              <span className="text-sm text-gray-500">unités</span>
+              <span className="text-sm text-[var(--text-secondary)]">unités</span>
             </div>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-[var(--text-muted)]">
               Valeur utilisée si aucun seuil spécifique n'est défini pour une pièce.
             </p>
           </div>
@@ -269,8 +269,8 @@ const ParametresPage: React.FC = () => {
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between p-3 rounded-lg border">
             <div>
-              <p className="text-sm font-medium text-gray-900">Statut PostgreSQL 16</p>
-              <p className="text-xs text-gray-500">Hôte : localhost:5432 — Base : gmao_ocp</p>
+              <p className="text-sm font-medium text-[var(--text-primary)]">Statut PostgreSQL 16</p>
+              <p className="text-xs text-[var(--text-secondary)]">Hôte : localhost:5432 — Base : gmao_ocp</p>
             </div>
             {isDemoMode ? (
               <span className="flex items-center gap-1.5 text-sm font-semibold text-orange-700 bg-orange-50 px-3 py-1 rounded-full border border-orange-200">
@@ -292,9 +292,9 @@ const ParametresPage: React.FC = () => {
               { label: 'Pool de connexions', valeur: 'HikariCP' },
               { label: 'Clés primaires', valeur: 'UUID (gen_random_uuid)' },
             ].map(({ label, valeur }) => (
-              <div key={label} className="flex flex-col p-3 bg-gray-50 rounded-lg border border-gray-100">
-                <span className="text-xs text-gray-500">{label}</span>
-                <span className="font-medium text-gray-900 mt-0.5">{valeur}</span>
+              <div key={label} className="flex flex-col p-3 bg-[var(--background)] rounded-lg border border-[var(--border)]">
+                <span className="text-xs text-[var(--text-secondary)]">{label}</span>
+                <span className="font-medium text-[var(--text-primary)] mt-0.5">{valeur}</span>
               </div>
             ))}
           </div>
@@ -318,9 +318,9 @@ const ParametresPage: React.FC = () => {
               { label: 'Type de projet', valeur: 'Stage BTS DAI' },
               { label: 'Groupe', valeur: 'OCP — Benguerir' },
             ].map(({ label, valeur }) => (
-              <div key={label} className="flex flex-col p-3 bg-gray-50 rounded-lg border border-gray-100">
-                <span className="text-xs text-gray-500">{label}</span>
-                <span className="font-medium text-gray-900 mt-0.5">{valeur}</span>
+              <div key={label} className="flex flex-col p-3 bg-[var(--background)] rounded-lg border border-[var(--border)]">
+                <span className="text-xs text-[var(--text-secondary)]">{label}</span>
+                <span className="font-medium text-[var(--text-primary)] mt-0.5">{valeur}</span>
               </div>
             ))}
           </div>
@@ -328,7 +328,7 @@ const ParametresPage: React.FC = () => {
           <Separator />
 
           <div>
-            <p className="text-sm font-semibold text-gray-900 mb-2">Stack technique</p>
+            <p className="text-sm font-semibold text-[var(--text-primary)] mb-2">Stack technique</p>
             <div className="flex flex-wrap gap-2">
               {[
                 'Java 21',

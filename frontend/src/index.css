@@ -32,6 +32,11 @@
   /* Image de fond login — mode clair */
   --app-bg: url('/bg-light.png');
 
+  /* Glassmorphism — surfaces semi-transparentes */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-bg-card: rgba(255, 255, 255, 0.75);
+
   /* Variables shadcn/ui maintenues pour compatibilité */
   --input: 214.3 31.8% 91.4%;
   --ring: 148 100% 26%;
@@ -75,6 +80,11 @@
 
   /* Image de fond login — mode sombre */
   --app-bg: url('/bg-dark.png');
+
+  /* Glassmorphism — surfaces semi-transparentes dark */
+  --glass-bg: rgba(26, 29, 46, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --glass-bg-card: rgba(26, 29, 46, 0.78);
 
   /* Variables shadcn/ui mode sombre */
   --primary: 148 60% 45%;

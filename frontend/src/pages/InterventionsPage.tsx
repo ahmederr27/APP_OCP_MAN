@@ -185,7 +185,7 @@ const InterventionsPage: React.FC = () => {
       {/* En-tête */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Interventions</h1>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Interventions</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Gestion des demandes de maintenance et interventions
           </p>
@@ -202,7 +202,7 @@ const InterventionsPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row gap-3">
             {/* Recherche */}
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]" />
               <Input
                 placeholder="Rechercher une intervention..."
                 value={searchInput}
@@ -223,7 +223,7 @@ const InterventionsPage: React.FC = () => {
               }
             >
               <SelectTrigger className="w-full sm:w-44">
-                <Filter className="mr-2 h-4 w-4 text-gray-400" />
+                <Filter className="mr-2 h-4 w-4 text-[var(--text-muted)]" />
                 <SelectValue placeholder="Statut" />
               </SelectTrigger>
               <SelectContent>
@@ -282,9 +282,9 @@ const InterventionsPage: React.FC = () => {
             </div>
           ) : interventions.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 text-center">
-              <Wrench className="h-12 w-12 text-gray-300 mb-3" />
-              <p className="text-gray-500 font-medium">Aucune intervention trouvée</p>
-              <p className="text-sm text-gray-400 mt-1">
+              <Wrench className="h-12 w-12 text-[var(--text-muted)] mb-3" />
+              <p className="text-[var(--text-secondary)] font-medium">Aucune intervention trouvée</p>
+              <p className="text-sm text-[var(--text-muted)] mt-1">
                 {searchInput ? 'Modifiez vos critères de recherche' : 'Créez votre première intervention'}
               </p>
             </div>
@@ -311,7 +311,7 @@ const InterventionsPage: React.FC = () => {
                     <TableCell>
                       <div>
                         <p className="text-sm font-medium">{intervention.equipement.nom}</p>
-                        <p className="text-xs text-gray-400">{intervention.equipement.reference}</p>
+                        <p className="text-xs text-[var(--text-muted)]">{intervention.equipement.reference}</p>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -340,13 +340,13 @@ const InterventionsPage: React.FC = () => {
                           {intervention.technicien.prenom} {intervention.technicien.nom}
                         </span>
                       ) : (
-                        <span className="text-sm text-gray-400">Non assigné</span>
+                        <span className="text-sm text-[var(--text-muted)]">Non assigné</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-sm text-gray-600">
+                    <TableCell className="text-sm text-[var(--text-secondary)]">
                       {formatDateTime(intervention.dateDebut)}
                     </TableCell>
-                    <TableCell className="text-sm text-gray-600">
+                    <TableCell className="text-sm text-[var(--text-secondary)]">
                       {formatDuree(intervention.dureeEstimee)}
                     </TableCell>
                     <TableCell>
@@ -544,8 +544,8 @@ const InterventionsPage: React.FC = () => {
 
             {/* Changement de statut */}
             {selectedIntervention && (
-              <div className="rounded-lg bg-gray-50 p-3 space-y-2">
-                <Label className="text-xs text-gray-500">Changer le statut</Label>
+              <div className="rounded-lg bg-[var(--background)] p-3 space-y-2">
+                <Label className="text-xs text-[var(--text-secondary)]">Changer le statut</Label>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(StatutInterventionLabels).map(([value, label]) => (
                     <button
@@ -561,7 +561,7 @@ const InterventionsPage: React.FC = () => {
                         'rounded-full border px-3 py-1 text-xs font-medium transition-all',
                         selectedIntervention.statut === value
                           ? getStatutInterventionClasses(value as StatutIntervention)
-                          : 'border-gray-200 text-gray-500 hover:border-gray-400',
+                          : 'border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--text-muted)]',
                       )}
                     >
                       {label}
@@ -593,22 +593,22 @@ const InterventionsPage: React.FC = () => {
           {selectedIntervention && (
             <div className="space-y-4">
               <div>
-                <p className="text-xs font-medium text-gray-500">Titre</p>
+                <p className="text-xs font-medium text-[var(--text-secondary)]">Titre</p>
                 <p className="font-medium">{selectedIntervention.titre}</p>
               </div>
               <div>
-                <p className="text-xs font-medium text-gray-500">Description</p>
+                <p className="text-xs font-medium text-[var(--text-secondary)]">Description</p>
                 <p className="text-sm">{selectedIntervention.description}</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Statut</p>
+                  <p className="text-xs font-medium text-[var(--text-secondary)]">Statut</p>
                   <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold mt-1', getStatutInterventionClasses(selectedIntervention.statut))}>
                     {StatutInterventionLabels[selectedIntervention.statut]}
                   </span>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Priorité</p>
+                  <p className="text-xs font-medium text-[var(--text-secondary)]">Priorité</p>
                   <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold mt-1', getPrioriteClasses(selectedIntervention.priorite))}>
                     {PrioriteInterventionLabels[selectedIntervention.priorite]}
                   </span>
@@ -616,12 +616,12 @@ const InterventionsPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Équipement</p>
+                  <p className="text-xs font-medium text-[var(--text-secondary)]">Équipement</p>
                   <p className="text-sm font-medium">{selectedIntervention.equipement.nom}</p>
-                  <p className="text-xs text-gray-400">{selectedIntervention.equipement.reference}</p>
+                  <p className="text-xs text-[var(--text-muted)]">{selectedIntervention.equipement.reference}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Technicien</p>
+                  <p className="text-xs font-medium text-[var(--text-secondary)]">Technicien</p>
                   <p className="text-sm">
                     {selectedIntervention.technicien
                       ? `${selectedIntervention.technicien.prenom} ${selectedIntervention.technicien.nom}`
@@ -631,18 +631,18 @@ const InterventionsPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Date de début</p>
+                  <p className="text-xs font-medium text-[var(--text-secondary)]">Date de début</p>
                   <p className="text-sm">{formatDateTime(selectedIntervention.dateDebut)}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Durée estimée</p>
+                  <p className="text-xs font-medium text-[var(--text-secondary)]">Durée estimée</p>
                   <p className="text-sm">{formatDuree(selectedIntervention.dureeEstimee)}</p>
                 </div>
               </div>
               {selectedIntervention.rapport && (
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Rapport</p>
-                  <p className="text-sm bg-gray-50 rounded p-3 mt-1">{selectedIntervention.rapport}</p>
+                  <p className="text-xs font-medium text-[var(--text-secondary)]">Rapport</p>
+                  <p className="text-sm bg-[var(--background)] rounded p-3 mt-1">{selectedIntervention.rapport}</p>
                 </div>
               )}
             </div>

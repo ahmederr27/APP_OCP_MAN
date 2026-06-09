@@ -5,6 +5,19 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import './index.css';
 
+// Applique le thème sauvegardé immédiatement (évite le flash blanc en dark mode)
+const savedTheme = localStorage.getItem('app-ocp-theme');
+if (savedTheme) {
+  try {
+    const parsed = JSON.parse(savedTheme);
+    if (parsed.state?.theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  } catch {
+    // Ignore les erreurs de parsing
+  }
+}
+
 // Configuration du client TanStack Query
 const queryClient = new QueryClient({
   defaultOptions: {

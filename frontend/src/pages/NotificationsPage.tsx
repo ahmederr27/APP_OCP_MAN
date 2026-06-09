@@ -27,7 +27,7 @@ const iconeParType = (type: TypeNotification) => {
     case TypeNotification.MAINTENANCE_PLANIFIEE:
       return <AlertTriangle className={cn(classes, 'text-yellow-500')} />;
     default:
-      return <Info className={cn(classes, 'text-gray-500')} />;
+      return <Info className={cn(classes, 'text-[var(--text-secondary)]')} />;
   }
 };
 
@@ -45,18 +45,18 @@ const fondParType = (type: TypeNotification): string => {
     case TypeNotification.MAINTENANCE_PLANIFIEE:
       return 'bg-yellow-50 border-yellow-200';
     default:
-      return 'bg-gray-50 border-gray-200';
+      return 'bg-[var(--background)] border-[var(--border)]';
   }
 };
 
 // ----- Carte squelette de chargement -----
 const SkeletonCard: React.FC = () => (
-  <div className="flex items-start gap-4 p-4 border rounded-xl animate-pulse bg-white">
-    <div className="w-10 h-10 rounded-full bg-gray-200 flex-shrink-0" />
+  <div className="flex items-start gap-4 p-4 border border-[var(--border)] rounded-xl animate-pulse bg-[var(--surface)]">
+    <div className="w-10 h-10 rounded-full bg-[var(--surface-2)] flex-shrink-0" />
     <div className="flex-1 space-y-2">
-      <div className="h-4 bg-gray-200 rounded w-3/4" />
-      <div className="h-3 bg-gray-100 rounded w-full" />
-      <div className="h-3 bg-gray-100 rounded w-1/3" />
+      <div className="h-4 bg-[var(--surface-2)] rounded w-3/4" />
+      <div className="h-3 bg-[var(--background)] rounded w-full" />
+      <div className="h-3 bg-[var(--background)] rounded w-1/3" />
     </div>
   </div>
 );
@@ -79,7 +79,7 @@ const CarteNotification: React.FC<CarteNotificationProps> = ({
     <div
       className={cn(
         'flex items-start gap-4 p-4 border rounded-xl transition-all cursor-pointer hover:shadow-sm',
-        notification.lu ? 'bg-white border-gray-100' : fondParType(type),
+        notification.lu ? 'bg-[var(--surface)] border-[var(--border)]' : fondParType(type),
       )}
       onClick={() => !notification.lu && onMarquerLu(notification.id)}
       role="button"
@@ -91,14 +91,14 @@ const CarteNotification: React.FC<CarteNotificationProps> = ({
       }}
     >
       {/* Icône du type */}
-      <div className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center flex-shrink-0 shadow-sm">
+      <div className="w-10 h-10 rounded-full bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center flex-shrink-0 shadow-sm">
         {iconeParType(type)}
       </div>
 
       {/* Contenu */}
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
-          <p className={cn('text-sm font-semibold text-gray-900', notification.lu && 'font-medium')}>
+          <p className={cn('text-sm font-semibold text-[var(--text-primary)]', notification.lu && 'font-medium')}>
             {notification.titre}
           </p>
           {!notification.lu && (
@@ -107,13 +107,13 @@ const CarteNotification: React.FC<CarteNotificationProps> = ({
             </Badge>
           )}
         </div>
-        <p className="text-sm text-gray-600 mt-0.5 line-clamp-2">{notification.message}</p>
+        <p className="text-sm text-[var(--text-secondary)] mt-0.5 line-clamp-2">{notification.message}</p>
         <div className="flex items-center gap-2 mt-1.5">
-          <span className="text-xs text-gray-400">
+          <span className="text-xs text-[var(--text-muted)]">
             {TypeNotificationLabels[type] ?? 'Notification'}
           </span>
-          <span className="text-xs text-gray-300">·</span>
-          <span className="text-xs text-gray-400">{formatRelativeTime(notification.createdAt)}</span>
+          <span className="text-xs text-[var(--text-muted)]">·</span>
+          <span className="text-xs text-[var(--text-muted)]">{formatRelativeTime(notification.createdAt)}</span>
         </div>
       </div>
 
@@ -161,8 +161,8 @@ const NotificationsPage: React.FC = () => {
             <Bell className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
-            <p className="text-sm text-gray-500">
+            <h1 className="text-2xl font-bold text-[var(--text-primary)]">Notifications</h1>
+            <p className="text-sm text-[var(--text-secondary)]">
               {aNonLues
                 ? `${nonLues.length} notification${nonLues.length > 1 ? 's' : ''} non lue${nonLues.length > 1 ? 's' : ''}`
                 : 'Toutes les notifications sont lues'}
@@ -208,11 +208,11 @@ const NotificationsPage: React.FC = () => {
           {notifications.length === 0 ? (
             // État vide
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="w-20 h-20 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
-                <Bell className="w-10 h-10 text-gray-300" />
+              <div className="w-20 h-20 rounded-2xl bg-[var(--surface-2)] flex items-center justify-center mb-4">
+                <Bell className="w-10 h-10 text-[var(--text-muted)]" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-1">Aucune notification</h3>
-              <p className="text-sm text-gray-400">
+              <h3 className="text-lg font-semibold text-[var(--text-secondary)] mb-1">Aucune notification</h3>
+              <p className="text-sm text-[var(--text-muted)]">
                 Vous n'avez reçu aucune notification pour le moment.
               </p>
             </div>
