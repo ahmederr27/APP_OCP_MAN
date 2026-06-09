@@ -61,7 +61,6 @@ const KpiCard: React.FC<KpiCardProps> = ({
 }) => (
   <Card
     className="relative overflow-hidden transition-all duration-200 cursor-default hover:scale-[1.03] hover:shadow-md"
-    style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
   >
     <CardContent className="p-6">
       <div className="flex items-start justify-between">
@@ -352,7 +351,7 @@ const DashboardPage: React.FC = () => {
           ══════════════════════════════════ */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Graphique en barres : interventions par mois */}
-        <Card style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+        <Card>
           <CardHeader>
             <CardTitle
               className="text-base font-semibold"
@@ -394,7 +393,7 @@ const DashboardPage: React.FC = () => {
         </Card>
 
         {/* Graphique en camembert : répartition par statut */}
-        <Card style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+        <Card>
           <CardHeader>
             <CardTitle
               className="text-base font-semibold"
@@ -445,7 +444,7 @@ const DashboardPage: React.FC = () => {
         </Card>
 
         {/* Graphique en barres horizontales : par priorité */}
-        <Card style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+        <Card>
           <CardHeader>
             <CardTitle
               className="text-base font-semibold"
@@ -501,7 +500,7 @@ const DashboardPage: React.FC = () => {
 
         {/* Graphique linéaire : évolution stock critique */}
         {graphiquesData.evolutionStockCritique.length > 0 && (
-          <Card style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+          <Card>
             <CardHeader>
               <CardTitle
                 className="text-base font-semibold"
@@ -554,7 +553,7 @@ const DashboardPage: React.FC = () => {
       {/* ══════════════════════════════════
           Top équipements avec le plus de pannes
           ══════════════════════════════════ */}
-      <Card style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+      <Card>
         <CardHeader>
           <CardTitle
             className="text-base font-semibold"

@@ -31,19 +31,19 @@ const iconeParType = (type: TypeNotification) => {
   }
 };
 
-// ----- Couleur de fond selon le type -----
+// ----- Couleur de fond selon le type (compatible dark mode) -----
 const fondParType = (type: TypeNotification): string => {
   switch (type) {
     case TypeNotification.STOCK_CRITIQUE:
-      return 'bg-orange-50 border-orange-200';
+      return 'bg-orange-500/10 border-orange-500/30 dark:bg-orange-500/10 dark:border-orange-500/25';
     case TypeNotification.INTERVENTION_CREEE:
-      return 'bg-blue-50 border-blue-200';
+      return 'bg-blue-500/10 border-blue-500/30 dark:bg-blue-500/10 dark:border-blue-500/25';
     case TypeNotification.INTERVENTION_ASSIGNEE:
-      return 'bg-purple-50 border-purple-200';
+      return 'bg-purple-500/10 border-purple-500/30 dark:bg-purple-500/10 dark:border-purple-500/25';
     case TypeNotification.INTERVENTION_TERMINEE:
-      return 'bg-green-50 border-green-200';
+      return 'bg-green-500/10 border-green-500/30 dark:bg-green-500/10 dark:border-green-500/25';
     case TypeNotification.MAINTENANCE_PLANIFIEE:
-      return 'bg-yellow-50 border-yellow-200';
+      return 'bg-yellow-500/10 border-yellow-500/30 dark:bg-yellow-500/10 dark:border-yellow-500/25';
     default:
       return 'bg-[var(--background)] border-[var(--border)]';
   }
@@ -187,7 +187,7 @@ const NotificationsPage: React.FC = () => {
 
       {/* Gestion de l'erreur de chargement */}
       {error && (
-        <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+        <div className="flex items-center gap-3 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-600 dark:text-red-400 text-sm">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           Impossible de charger les notifications. Veuillez réessayer.
         </div>
