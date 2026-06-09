@@ -1,20 +1,21 @@
-// Page de connexion avec branding OCP
+// Page de connexion avec branding OCP — design refonte
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Shield, Mail, Lock, Wrench, Package, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/useAuth';
+import { cn } from '@/lib/utils';
 
 // Schéma de validation du formulaire de connexion
 const loginSchema = z.object({
   email: z
     .string()
-    .min(1, 'L\'email est requis')
-    .email('Format d\'email invalide'),
+    .min(1, "L'email est requis")
+    .email("Format d'email invalide"),
   password: z
     .string()
     .min(1, 'Le mot de passe est requis')
@@ -23,9 +24,29 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
+// Fonctionnalités présentées sur le panneau gauche
+const features = [
+  {
+    icon: Wrench,
+    titre: 'Gestion des interventions',
+    description: 'Suivi complet des maintenances préventives et correctives',
+  },
+  {
+    icon: Package,
+    titre: 'Stock de pièces de rechange',
+    description: 'Inventaire en temps réel avec alertes automatiques',
+  },
+  {
+    icon: BarChart3,
+    titre: 'Tableaux de bord analytiques',
+    description: 'KPIs, MTTR et indicateurs de performance en direct',
+  },
+];
+
 const LoginPage: React.FC = () => {
   const { login, isLoading } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
+  const [erreurGlobale, setErreurGlobale] = useState<string | null>(null);
 
   const {
     register,
@@ -36,117 +57,224 @@ const LoginPage: React.FC = () => {
   });
 
   const onSubmit = (data: LoginFormData) => {
+    setErreurGlobale(null);
     login(data);
   };
 
   return (
     <div className="min-h-screen flex">
-      {/* Panneau gauche : branding OCP */}
-      <div className="hidden lg:flex lg:w-1/2 gradient-ocp flex-col items-center justify-center p-12 text-white">
-        <div className="max-w-md text-center">
+      {/* ════════════════════════════════════════════
+          PANNEAU GAUCHE 60% — Branding OCP
+          ════════════════════════════════════════════ */}
+      <div className="hidden lg:flex lg:w-3/5 relative flex-col items-center justify-center gradient-ocp hex-pattern overflow-hidden">
+        {/* Cercles décoratifs en arrière-plan */}
+        <div className="absolute top-[-80px] right-[-80px] h-72 w-72 rounded-full bg-white/5" />
+        <div className="absolute bottom-[-60px] left-[-60px] h-56 w-56 rounded-full bg-white/5" />
+        <div className="absolute top-1/2 left-[-40px] h-32 w-32 rounded-full bg-white/5 -translate-y-1/2" />
+
+        {/* Contenu centré */}
+        <div className="relative z-10 max-w-md px-12 text-center">
           {/* Logo OCP */}
           <div className="mb-8 flex justify-center">
-            <img src="/ocp-logo.png" alt="OCP Group" className="h-28 w-28 object-contain drop-shadow-lg" />
+            <div className="flex h-32 w-32 items-center justify-center rounded-3xl bg-white/15 shadow-ocp backdrop-blur-sm">
+              <img
+                src="/ocp-logo.png"
+                alt="OCP Group"
+                className="h-24 w-24 object-contain drop-shadow-lg"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  const parent = target.parentElement;
+                  if (parent) {
+                    parent.innerHTML = '<span class="text-white font-black text-3xl tracking-tight">OCP</span>';
+                  }
+                }}
+              />
+            </div>
           </div>
 
-          <h1 className="text-4xl font-bold mb-4">GMAO OCP</h1>
-          <p className="text-xl font-medium mb-2 text-white/90">Laverie de Benguerir</p>
-          <p className="text-white/70 mb-8">MIG/B/L — Mine de Benguerir</p>
+          {/* Titre et sous-titre */}
+          <h1 className="text-4xl font-black text-white mb-2 tracking-tight">
+            Bienvenue sur GMAO OCP
+          </h1>
+          <p className="text-lg font-medium text-white/80 mb-1">
+            Laverie de Benguerir
+          </p>
+          <p className="text-sm text-white/55 mb-10">
+            MIG/B/L — Mine de Benguerir
+          </p>
 
-          <div className="border-t border-white/20 pt-8 space-y-4 text-left">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 h-6 w-6 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
-                <span className="text-xs font-bold">1</span>
-              </div>
-              <div>
-                <p className="font-medium">Gestion des interventions</p>
-                <p className="text-sm text-white/70">Suivi complet des maintenances préventives et correctives</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 h-6 w-6 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
-                <span className="text-xs font-bold">2</span>
-              </div>
-              <div>
-                <p className="font-medium">Stock de pièces de rechange</p>
-                <p className="text-sm text-white/70">Inventaire en temps réel avec alertes automatiques</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 h-6 w-6 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
-                <span className="text-xs font-bold">3</span>
-              </div>
-              <div>
-                <p className="font-medium">Tableaux de bord analytiques</p>
-                <p className="text-sm text-white/70">KPIs, MTTR et indicateurs de performance en direct</p>
-              </div>
-            </div>
+          {/* Séparateur */}
+          <div className="h-px bg-white/20 mb-8" />
+
+          {/* Fonctionnalités */}
+          <div className="space-y-5 text-left">
+            {features.map((feature, index) => {
+              const Icon = feature.icon;
+              return (
+                <div key={index} className="flex items-start gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
+                    <Icon className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-white text-sm leading-tight">
+                      {feature.titre}
+                    </p>
+                    <p className="text-xs text-white/60 mt-0.5 leading-relaxed">
+                      {feature.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
+
+        {/* Footer panneau gauche */}
+        <p className="absolute bottom-6 text-xs text-white/40">
+          © 2026 Groupe OCP — MIG/B/L — v1.0.0
+        </p>
       </div>
 
-      {/* Panneau droit : formulaire de connexion */}
-      <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 bg-white">
+      {/* ════════════════════════════════════════════
+          PANNEAU DROIT 40% — Formulaire de connexion
+          ════════════════════════════════════════════ */}
+      <div
+        className="flex flex-1 flex-col items-center justify-center px-6 py-12 relative"
+        style={{ backgroundColor: 'var(--surface)' }}
+      >
         <div className="w-full max-w-sm">
-          {/* Logo mobile */}
+          {/* Logo mobile uniquement */}
           <div className="lg:hidden flex justify-center mb-8">
-            <img src="/ocp-logo.png" alt="OCP Group" className="h-16 w-16 object-contain" />
+            <img
+              src="/ocp-logo.png"
+              alt="OCP Group"
+              className="h-16 w-16 object-contain"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = 'none';
+              }}
+            />
           </div>
 
+          {/* En-tête formulaire */}
           <div className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900">Connexion</h2>
-            <p className="mt-1 text-sm text-gray-500">
+            {/* Icône bouclier */}
+            <div
+              className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl"
+              style={{ backgroundColor: 'var(--ocp-green-light)' }}
+            >
+              <Shield className="h-6 w-6" style={{ color: 'var(--ocp-green)' }} />
+            </div>
+            <h2
+              className="text-2xl font-bold leading-tight"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Connexion
+            </h2>
+            <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
               Accédez à votre espace GMAO OCP
             </p>
           </div>
 
+          {/* Erreur globale animée */}
+          {erreurGlobale && (
+            <div className="mb-5 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 animate-fade-in">
+              <span className="font-medium">{erreurGlobale}</span>
+            </div>
+          )}
+
+          {/* Formulaire */}
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
             {/* Champ Email */}
             <div className="space-y-1.5">
-              <Label htmlFor="email">Adresse email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="votre.email@ocp.ma"
-                autoComplete="email"
-                {...register('email')}
-                className={errors.email ? 'border-red-500 focus-visible:ring-red-500' : ''}
-              />
+              <Label
+                htmlFor="email"
+                className="text-sm font-medium"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Adresse email
+              </Label>
+              <div className="relative">
+                <Mail
+                  className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4"
+                  style={{ color: 'var(--text-muted)' }}
+                />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="votre.email@ocp.ma"
+                  autoComplete="email"
+                  {...register('email')}
+                  className={cn(
+                    'pl-9',
+                    errors.email ? 'border-red-500 focus-visible:ring-red-500' : '',
+                  )}
+                />
+              </div>
               {errors.email && (
-                <p className="text-xs text-red-600">{errors.email.message}</p>
+                <p className="text-xs text-red-600 animate-fade-in">
+                  {errors.email.message}
+                </p>
               )}
             </div>
 
             {/* Champ Mot de passe */}
             <div className="space-y-1.5">
-              <Label htmlFor="password">Mot de passe</Label>
+              <Label
+                htmlFor="password"
+                className="text-sm font-medium"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Mot de passe
+              </Label>
               <div className="relative">
+                <Lock
+                  className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4"
+                  style={{ color: 'var(--text-muted)' }}
+                />
                 <Input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
                   autoComplete="current-password"
                   {...register('password')}
-                  className={errors.password ? 'border-red-500 focus-visible:ring-red-500 pr-10' : 'pr-10'}
+                  className={cn(
+                    'pl-9 pr-10',
+                    errors.password ? 'border-red-500 focus-visible:ring-red-500' : '',
+                  )}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+                  style={{ color: 'var(--text-muted)' }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-secondary)';
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)';
+                  }}
                   aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
                 </button>
               </div>
               {errors.password && (
-                <p className="text-xs text-red-600">{errors.password.message}</p>
+                <p className="text-xs text-red-600 animate-fade-in">
+                  {errors.password.message}
+                </p>
               )}
             </div>
 
             {/* Bouton de connexion */}
             <Button
               type="submit"
-              className="w-full gradient-ocp text-white"
+              className="w-full font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+              style={{ backgroundColor: 'var(--ocp-green)' }}
               disabled={isLoading}
               size="lg"
             >
@@ -162,32 +290,71 @@ const LoginPage: React.FC = () => {
           </form>
 
           {/* Comptes de démonstration */}
-          <div className="mt-8 rounded-lg border border-gray-200 bg-gray-50 p-4">
-            <p className="text-xs font-medium text-gray-600 mb-3">Comptes de démonstration :</p>
-            <div className="space-y-1.5 text-xs text-gray-500">
-              <div className="flex justify-between">
-                <span className="font-medium text-gray-700">Administrateur</span>
-                <span>admin@ocp.ma</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-medium text-gray-700">Responsable</span>
-                <span>responsable@ocp.ma</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-medium text-gray-700">Ingénieur</span>
-                <span>ingenieur@ocp.ma</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-medium text-gray-700">Technicien</span>
-                <span>technicien@ocp.ma</span>
-              </div>
-              <p className="pt-1 text-gray-400">Mot de passe : Admin123!</p>
+          <div
+            className="mt-8 rounded-xl border p-4"
+            style={{
+              borderColor: 'var(--border)',
+              backgroundColor: 'var(--surface-2)',
+            }}
+          >
+            <p
+              className="text-xs font-semibold mb-3"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              Comptes de démonstration
+            </p>
+            <div className="space-y-2">
+              {[
+                { role: 'Administrateur', email: 'admin@ocp.ma', color: 'bg-red-500' },
+                { role: 'Responsable', email: 'responsable@ocp.ma', color: 'bg-blue-500' },
+                { role: 'Ingénieur', email: 'ingenieur@ocp.ma', color: 'bg-amber-500' },
+                { role: 'Technicien', email: 'technicien@ocp.ma', color: 'bg-purple-500' },
+              ].map((compte) => (
+                <div key={compte.email} className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className={cn('h-2 w-2 rounded-full flex-shrink-0', compte.color)} />
+                    <span
+                      className="text-xs font-medium"
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      {compte.role}
+                    </span>
+                  </div>
+                  <span
+                    className="text-[11px] font-mono"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {compte.email}
+                  </span>
+                </div>
+              ))}
             </div>
+            <p
+              className="mt-3 pt-3 border-t text-[11px]"
+              style={{
+                borderColor: 'var(--border)',
+                color: 'var(--text-muted)',
+              }}
+            >
+              Mot de passe universel :{' '}
+              <code
+                className="rounded px-1.5 py-0.5 font-mono text-[11px]"
+                style={{
+                  backgroundColor: 'var(--surface)',
+                  color: 'var(--ocp-green)',
+                }}
+              >
+                Admin123!
+              </code>
+            </p>
           </div>
 
           {/* Footer */}
-          <p className="mt-8 text-center text-xs text-gray-400">
-            © 2026 OCP Group — Laverie de Benguerir
+          <p
+            className="mt-8 text-center text-[11px]"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            © 2026 Groupe OCP — MIG/B/L — v1.0.0
           </p>
         </div>
       </div>

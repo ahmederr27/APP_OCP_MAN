@@ -1,4 +1,4 @@
-// Page du tableau de bord avec KPIs et graphiques
+// Page du tableau de bord avec KPIs et graphiques — design refonte
 import { useMemo } from 'react';
 import {
   BarChart,
@@ -23,6 +23,7 @@ import {
   Activity,
   Package,
   TrendingUp,
+  TrendingDown,
   Factory,
   Loader2,
 } from 'lucide-react';
@@ -35,49 +36,84 @@ import { formatDuree } from '@/lib/utils';
 const COULEURS_STATUTS = ['#F59E0B', '#3B82F6', '#10B981', '#EF4444'];
 const COULEURS_PRIORITES = ['#EF4444', '#F97316', '#22C55E'];
 
-// Composant de carte KPI
+// Props du composant KPI Card
 interface KpiCardProps {
   titre: string;
   valeur: string | number;
   sousTitre?: string;
   icon: React.ComponentType<{ className?: string }>;
-  couleurIcon: string;
+  couleurFond: string;
+  couleurTexte: string;
   tendance?: 'hausse' | 'baisse' | 'stable';
 }
 
+/**
+ * Carte KPI avec hover scale et transitions douces
+ */
 const KpiCard: React.FC<KpiCardProps> = ({
   titre,
   valeur,
   sousTitre,
   icon: Icon,
-  couleurIcon,
+  couleurFond,
+  couleurTexte,
   tendance,
 }) => (
-  <Card className="transition-shadow hover:shadow-md">
+  <Card
+    className="relative overflow-hidden transition-all duration-200 cursor-default hover:scale-[1.03] hover:shadow-md"
+    style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+  >
     <CardContent className="p-6">
-      <div className="flex items-center justify-between">
-        <div className="flex-1">
-          <p className="text-sm font-medium text-muted-foreground">{titre}</p>
-          <p className="mt-1 text-3xl font-bold text-gray-900">{valeur}</p>
-          {sousTitre && <p className="mt-1 text-xs text-muted-foreground">{sousTitre}</p>}
+      <div className="flex items-start justify-between">
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium truncate" style={{ color: 'var(--text-secondary)' }}>
+            {titre}
+          </p>
+          <p
+            className="mt-1.5 text-3xl font-bold tracking-tight"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            {valeur}
+          </p>
+          {sousTitre && (
+            <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
+              {sousTitre}
+            </p>
+          )}
         </div>
-        <div className={`rounded-xl p-3 ${couleurIcon}`}>
-          <Icon className="h-6 w-6 text-white" />
+        {/* Icône colorée — utiliser wrapper div pour la couleur */}
+        <div
+          className="flex h-12 w-12 items-center justify-center rounded-2xl flex-shrink-0 ml-3"
+          style={{ backgroundColor: couleurFond, color: couleurTexte }}
+        >
+          <Icon className="h-6 w-6" />
         </div>
       </div>
-      {tendance && (
-        <div className="mt-3 flex items-center gap-1">
-          <TrendingUp
-            className={`h-4 w-4 ${tendance === 'hausse' ? 'text-green-500' : 'text-red-500'}`}
-          />
+
+      {/* Indicateur de tendance */}
+      {tendance && tendance !== 'stable' && (
+        <div className="mt-3 flex items-center gap-1.5">
+          {tendance === 'hausse' ? (
+            <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
+          ) : (
+            <TrendingDown className="h-3.5 w-3.5 text-red-500" />
+          )}
           <span
-            className={`text-xs font-medium ${tendance === 'hausse' ? 'text-green-600' : 'text-red-600'}`}
+            className={`text-xs font-medium ${
+              tendance === 'hausse' ? 'text-emerald-600' : 'text-red-600'
+            }`}
           >
             {tendance === 'hausse' ? 'En hausse' : 'En baisse'} ce mois
           </span>
         </div>
       )}
     </CardContent>
+
+    {/* Barre colorée en bas de la carte */}
+    <div
+      className="absolute bottom-0 left-0 h-0.5 w-full"
+      style={{ backgroundColor: couleurTexte, opacity: 0.4 }}
+    />
   </Card>
 );
 
@@ -85,8 +121,10 @@ const KpiCard: React.FC<KpiCardProps> = ({
 const LoadingSkeleton: React.FC = () => (
   <div className="flex items-center justify-center h-64">
     <div className="flex flex-col items-center gap-3">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      <p className="text-sm text-muted-foreground">Chargement du tableau de bord...</p>
+      <Loader2 className="h-8 w-8 animate-spin" style={{ color: 'var(--ocp-green)' }} />
+      <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+        Chargement du tableau de bord...
+      </p>
     </div>
   </div>
 );
@@ -161,28 +199,43 @@ const DashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* En-tête de la page */}
+      {/* ══════════════════════════════════
+          En-tête de la page
+          ══════════════════════════════════ */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Tableau de bord</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
+            Tableau de bord
+          </h1>
+          <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
             Vue d'ensemble des opérations de maintenance — Laverie de Benguerir
           </p>
         </div>
-        <Badge variant="secondary" className="text-xs">
-          <Activity className="mr-1.5 h-3 w-3" />
+        <Badge
+          variant="secondary"
+          className="text-xs gap-1.5 px-3 py-1"
+          style={{
+            backgroundColor: 'var(--ocp-green-light)',
+            color: 'var(--ocp-green)',
+            border: 'none',
+          }}
+        >
+          <Activity className="h-3 w-3" />
           Temps réel
         </Badge>
       </div>
 
-      {/* Grille des KPIs */}
+      {/* ══════════════════════════════════
+          Grille des KPIs principaux
+          ══════════════════════════════════ */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           titre="Interventions totales"
           valeur={kpisData.totalInterventions}
           sousTitre="Toutes périodes confondues"
           icon={Wrench}
-          couleurIcon="bg-blue-500"
+          couleurFond="rgba(59,130,246,0.12)"
+          couleurTexte="#3B82F6"
           tendance="hausse"
         />
         <KpiCard
@@ -190,14 +243,16 @@ const DashboardPage: React.FC = () => {
           valeur={kpisData.interventionsEnCours}
           sousTitre={`${kpisData.interventionsEnAttente} en attente`}
           icon={Clock}
-          couleurIcon="bg-amber-500"
+          couleurFond="rgba(245,158,11,0.12)"
+          couleurTexte="#F59E0B"
         />
         <KpiCard
           titre="Taux de résolution"
           valeur={`${(kpisData.tauxResolution ?? 0).toFixed(1)}%`}
           sousTitre={`${kpisData.interventionsTerminees} terminées`}
           icon={CheckCircle}
-          couleurIcon="bg-green-500"
+          couleurFond="rgba(16,185,129,0.12)"
+          couleurTexte="#10B981"
           tendance="hausse"
         />
         <KpiCard
@@ -205,78 +260,131 @@ const DashboardPage: React.FC = () => {
           valeur={kpisData.piecesStockCritique}
           sousTitre={`Sur ${kpisData.totalPieces} références`}
           icon={AlertTriangle}
-          couleurIcon={kpisData.piecesStockCritique > 0 ? 'bg-red-500' : 'bg-gray-400'}
+          couleurFond={kpisData.piecesStockCritique > 0 ? 'rgba(239,68,68,0.12)' : 'rgba(107,114,128,0.12)'}
+          couleurTexte={kpisData.piecesStockCritique > 0 ? '#EF4444' : '#6B7280'}
+          tendance={kpisData.piecesStockCritique > 3 ? 'baisse' : undefined}
         />
       </div>
 
-      {/* KPIs secondaires */}
+      {/* ══════════════════════════════════
+          KPIs secondaires (métriques avancées)
+          ══════════════════════════════════ */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200">
+        {/* Disponibilité */}
+        <Card
+          className="transition-all duration-200 hover:shadow-md hover:scale-[1.02]"
+          style={{
+            background: 'linear-gradient(135deg, rgba(16,185,129,0.08) 0%, rgba(5,150,105,0.12) 100%)',
+            borderColor: 'rgba(16,185,129,0.25)',
+          }}
+        >
           <CardContent className="p-5">
-            <div className="flex items-center gap-3">
-              <Factory className="h-8 w-8 text-green-600" />
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15">
+                <Factory className="h-6 w-6 text-emerald-600" />
+              </div>
               <div>
-                <p className="text-xs text-green-600 font-medium">Disponibilité</p>
-                <p className="text-2xl font-bold text-green-700">
+                <p className="text-xs font-semibold text-emerald-600">Disponibilité</p>
+                <p className="text-2xl font-bold text-emerald-700">
                   {(kpisData.disponibilite ?? 0).toFixed(1)}%
                 </p>
-                <p className="text-xs text-green-500">Équipements opérationnels</p>
+                <p className="text-xs text-emerald-500/80">Équipements opérationnels</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
+        {/* MTTR */}
+        <Card
+          className="transition-all duration-200 hover:shadow-md hover:scale-[1.02]"
+          style={{
+            background: 'linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(37,99,235,0.12) 100%)',
+            borderColor: 'rgba(59,130,246,0.25)',
+          }}
+        >
           <CardContent className="p-5">
-            <div className="flex items-center gap-3">
-              <Activity className="h-8 w-8 text-blue-600" />
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/15">
+                <Activity className="h-6 w-6 text-blue-600" />
+              </div>
               <div>
-                <p className="text-xs text-blue-600 font-medium">MTTR</p>
+                <p className="text-xs font-semibold text-blue-600">MTTR</p>
                 <p className="text-2xl font-bold text-blue-700">
                   {formatDuree(kpisData.mttr)}
                 </p>
-                <p className="text-xs text-blue-500">Temps moyen de réparation</p>
+                <p className="text-xs text-blue-500/80">Temps moyen de réparation</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-purple-200">
+        {/* Valeur du stock */}
+        <Card
+          className="transition-all duration-200 hover:shadow-md hover:scale-[1.02]"
+          style={{
+            background: 'linear-gradient(135deg, rgba(139,92,246,0.08) 0%, rgba(109,40,217,0.12) 100%)',
+            borderColor: 'rgba(139,92,246,0.25)',
+          }}
+        >
           <CardContent className="p-5">
-            <div className="flex items-center gap-3">
-              <Package className="h-8 w-8 text-purple-600" />
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/15">
+                <Package className="h-6 w-6 text-violet-600" />
+              </div>
               <div>
-                <p className="text-xs text-purple-600 font-medium">Valeur du stock</p>
-                <p className="text-2xl font-bold text-purple-700">
+                <p className="text-xs font-semibold text-violet-600">Valeur du stock</p>
+                <p className="text-2xl font-bold text-violet-700">
                   {new Intl.NumberFormat('fr-MA', {
                     style: 'currency',
                     currency: 'MAD',
                     maximumFractionDigits: 0,
                   }).format(kpisData.valeurStockTotal)}
                 </p>
-                <p className="text-xs text-purple-500">{kpisData.totalPieces} références en stock</p>
+                <p className="text-xs text-violet-500/80">{kpisData.totalPieces} références en stock</p>
               </div>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Graphiques */}
+      {/* ══════════════════════════════════
+          Graphiques
+          ══════════════════════════════════ */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Graphique en barres : interventions par mois */}
-        <Card>
+        <Card style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
           <CardHeader>
-            <CardTitle className="text-base">Interventions par mois</CardTitle>
-            <CardDescription>Évolution sur les 6 derniers mois</CardDescription>
+            <CardTitle
+              className="text-base font-semibold"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Interventions par mois
+            </CardTitle>
+            <CardDescription style={{ color: 'var(--text-muted)' }}>
+              Évolution sur les 6 derniers mois
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={graphiquesData.interventionsParMois}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="mois" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis
+                  dataKey="mois"
+                  tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
+                  axisLine={{ stroke: 'var(--border)' }}
+                />
+                <YAxis
+                  tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
+                  axisLine={{ stroke: 'var(--border)' }}
+                />
                 <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                  contentStyle={{
+                    fontSize: 12,
+                    borderRadius: 8,
+                    backgroundColor: 'var(--surface)',
+                    border: '1px solid var(--border)',
+                    color: 'var(--text-primary)',
+                  }}
                   formatter={(value: number) => [value, 'Interventions']}
                 />
                 <Bar dataKey="valeur" fill="#00843D" radius={[4, 4, 0, 0]} />
@@ -286,10 +394,17 @@ const DashboardPage: React.FC = () => {
         </Card>
 
         {/* Graphique en camembert : répartition par statut */}
-        <Card>
+        <Card style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
           <CardHeader>
-            <CardTitle className="text-base">Répartition par statut</CardTitle>
-            <CardDescription>Distribution actuelle des interventions</CardDescription>
+            <CardTitle
+              className="text-base font-semibold"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Répartition par statut
+            </CardTitle>
+            <CardDescription style={{ color: 'var(--text-muted)' }}>
+              Distribution actuelle des interventions
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={250}>
@@ -314,7 +429,13 @@ const DashboardPage: React.FC = () => {
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                  contentStyle={{
+                    fontSize: 12,
+                    borderRadius: 8,
+                    backgroundColor: 'var(--surface)',
+                    border: '1px solid var(--border)',
+                    color: 'var(--text-primary)',
+                  }}
                   formatter={(value: number) => [value, 'Interventions']}
                 />
                 <Legend iconType="circle" iconSize={10} />
@@ -323,11 +444,18 @@ const DashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Graphique en barres : par priorité */}
-        <Card>
+        {/* Graphique en barres horizontales : par priorité */}
+        <Card style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
           <CardHeader>
-            <CardTitle className="text-base">Interventions par priorité</CardTitle>
-            <CardDescription>Distribution selon le niveau de priorité</CardDescription>
+            <CardTitle
+              className="text-base font-semibold"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Interventions par priorité
+            </CardTitle>
+            <CardDescription style={{ color: 'var(--text-muted)' }}>
+              Distribution selon le niveau de priorité
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={250}>
@@ -335,11 +463,27 @@ const DashboardPage: React.FC = () => {
                 data={graphiquesData.interventionsParPriorite}
                 layout="vertical"
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis type="number" tick={{ fontSize: 12 }} />
-                <YAxis dataKey="label" type="category" tick={{ fontSize: 12 }} width={60} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
+                  axisLine={{ stroke: 'var(--border)' }}
+                />
+                <YAxis
+                  dataKey="label"
+                  type="category"
+                  tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
+                  axisLine={{ stroke: 'var(--border)' }}
+                  width={60}
+                />
                 <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                  contentStyle={{
+                    fontSize: 12,
+                    borderRadius: 8,
+                    backgroundColor: 'var(--surface)',
+                    border: '1px solid var(--border)',
+                    color: 'var(--text-primary)',
+                  }}
                   formatter={(value: number) => [value, 'Interventions']}
                 />
                 <Bar dataKey="count" radius={[0, 4, 4, 0]}>
@@ -357,66 +501,119 @@ const DashboardPage: React.FC = () => {
 
         {/* Graphique linéaire : évolution stock critique */}
         {graphiquesData.evolutionStockCritique.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Évolution stock critique</CardTitle>
-            <CardDescription>Nombre de pièces en dessous du seuil minimum</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={250}>
-              <LineChart data={graphiquesData.evolutionStockCritique}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="mois" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 8 }}
-                  formatter={(value: number) => [value, 'Pièces critiques']}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="valeur"
-                  stroke="#EF4444"
-                  strokeWidth={2}
-                  dot={{ r: 4, fill: '#EF4444' }}
-                  activeDot={{ r: 6 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+          <Card style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+            <CardHeader>
+              <CardTitle
+                className="text-base font-semibold"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                Évolution stock critique
+              </CardTitle>
+              <CardDescription style={{ color: 'var(--text-muted)' }}>
+                Nombre de pièces en dessous du seuil minimum
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={250}>
+                <LineChart data={graphiquesData.evolutionStockCritique}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis
+                    dataKey="mois"
+                    tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
+                    axisLine={{ stroke: 'var(--border)' }}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 12, fill: 'var(--text-muted)' }}
+                    axisLine={{ stroke: 'var(--border)' }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      fontSize: 12,
+                      borderRadius: 8,
+                      backgroundColor: 'var(--surface)',
+                      border: '1px solid var(--border)',
+                      color: 'var(--text-primary)',
+                    }}
+                    formatter={(value: number) => [value, 'Pièces critiques']}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="valeur"
+                    stroke="#EF4444"
+                    strokeWidth={2}
+                    dot={{ r: 4, fill: '#EF4444' }}
+                    activeDot={{ r: 6 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
         )}
       </div>
 
-      {/* Top équipements avec le plus de pannes */}
-      <Card>
+      {/* ══════════════════════════════════
+          Top équipements avec le plus de pannes
+          ══════════════════════════════════ */}
+      <Card style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
         <CardHeader>
-          <CardTitle className="text-base">Top équipements — Pannes les plus fréquentes</CardTitle>
-          <CardDescription>Classement par nombre d'interventions</CardDescription>
+          <CardTitle
+            className="text-base font-semibold"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            Top équipements — Pannes les plus fréquentes
+          </CardTitle>
+          <CardDescription style={{ color: 'var(--text-muted)' }}>
+            Classement par nombre d'interventions
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="space-y-3">
+          <div className="space-y-4">
             {graphiquesData.topEquipementsPannes.map((eq, index) => (
               <div key={eq.equipementId} className="flex items-center gap-4">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-sm font-bold text-gray-600">
+                {/* Rang */}
+                <div
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold flex-shrink-0"
+                  style={{
+                    backgroundColor: index === 0 ? 'rgba(245,158,11,0.15)' : 'var(--surface-2)',
+                    color: index === 0 ? '#F59E0B' : 'var(--text-muted)',
+                  }}
+                >
                   {index + 1}
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-medium text-gray-900">{eq.nom}</span>
-                    <span className="text-sm text-gray-500">{eq.nbPannes} pannes</span>
+
+                {/* Barre de progression */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}>
+                      {eq.nom}
+                    </span>
+                    <span className="text-sm ml-2 flex-shrink-0" style={{ color: 'var(--text-muted)' }}>
+                      {eq.nbPannes} panne{eq.nbPannes > 1 ? 's' : ''}
+                    </span>
                   </div>
-                  <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                  <div
+                    className="h-2 rounded-full overflow-hidden"
+                    style={{ backgroundColor: 'var(--surface-2)' }}
+                  >
                     <div
-                      className="h-full rounded-full bg-primary transition-all"
+                      className="h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${(eq.nbPannes / (graphiquesData.topEquipementsPannes[0]?.nbPannes ?? 1)) * 100}%`,
+                        backgroundColor: 'var(--ocp-green)',
+                        opacity: 1 - index * 0.15,
                       }}
                     />
                   </div>
                 </div>
-                <div className="text-right">
-                  <span className="text-xs text-gray-500">{formatDuree(eq.dureeTotal)}</span>
-                  <p className="text-xs text-gray-400">temps total</p>
+
+                {/* Durée totale */}
+                <div className="text-right flex-shrink-0">
+                  <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                    {formatDuree(eq.dureeTotal)}
+                  </span>
+                  <p className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                    temps total
+                  </p>
                 </div>
               </div>
             ))}
