@@ -44,10 +44,12 @@ public interface InterventionRepository extends JpaRepository<Intervention, UUID
     List<Intervention> findByEquipementIdOrderByCreatedAtDesc(UUID equipementId);
 
     /**
-     * Interventions pour le calendrier (dans une plage de dates)
+     * Interventions pour le calendrier : celles dont dateDebut est dans la plage,
+     * ou celles sans dateDebut dont la createdAt est dans la plage (fallback).
      */
     @Query("SELECT i FROM Intervention i WHERE " +
-           "i.dateDebut >= :debut AND i.dateDebut <= :fin")
+           "(i.dateDebut >= :debut AND i.dateDebut <= :fin) OR " +
+           "(i.dateDebut IS NULL AND i.createdAt >= :debut AND i.createdAt <= :fin)")
     List<Intervention> findForCalendrier(
             @Param("debut") LocalDateTime debut,
             @Param("fin") LocalDateTime fin);

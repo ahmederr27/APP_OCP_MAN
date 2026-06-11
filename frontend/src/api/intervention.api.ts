@@ -110,7 +110,8 @@ export const getInterventionsCalendrier = async (
   return (response.data.data ?? []).map((i: any): InterventionCalendrier => ({
     id:    i.id,
     title: i.titre ?? i.title ?? 'Intervention',
-    start: i.dateDebut ?? i.start,
+    // Fallback sur createdAt si dateDebut absent (interventions non encore planifiées)
+    start: i.dateDebut ?? i.createdAt ?? i.start,
     end:   i.dateFin   ?? i.end,
     color: COULEURS_STATUT[i.statut] ?? '#6B7280',
     extendedProps: {
