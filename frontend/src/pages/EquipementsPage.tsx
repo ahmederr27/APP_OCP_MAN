@@ -1,6 +1,8 @@
 // Page de gestion des équipements avec grille de cartes et scanner QR
 import { useState, useCallback, useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
+import { useAuthStore } from '@/store/authStore';
+import { Role } from '@/types/auth';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -89,6 +91,9 @@ interface EquipementCardProps {
   onEdit: (e: Equipement) => void;
   onDelete: (e: Equipement) => void;
   onQrCode: (e: Equipement) => void;
+  // Droits RBAC transmis depuis la page parente
+  peutModifier: boolean;
+  peutSupprimer: boolean;
 }
 
 const EquipementCard: React.FC<EquipementCardProps> = ({
@@ -96,6 +101,8 @@ const EquipementCard: React.FC<EquipementCardProps> = ({
   onEdit,
   onDelete,
   onQrCode,
+  peutModifier,
+  peutSupprimer,
 }) => {
   // Couleur de fond selon le statut
   const headerColors: Record<StatutEquipement, string> = {
@@ -152,6 +159,7 @@ const EquipementCard: React.FC<EquipementCardProps> = ({
 
         {/* Actions */}
         <div className="flex items-center justify-end gap-1 pt-2 border-t border-slate-100">
+          {/* Bouton QR Code — visible par tous */}
           <Button
             variant="ghost"
             size="sm"
@@ -161,22 +169,28 @@ const EquipementCard: React.FC<EquipementCardProps> = ({
             <QrCode className="h-3.5 w-3.5" />
             QR
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-8 rounded-lg text-slate-500 hover:bg-blue-50 hover:text-blue-600"
-            onClick={() => onEdit(equipement)}
-          >
-            <Edit className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-8 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
-            onClick={() => onDelete(equipement)}
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
+          {/* Bouton modifier — ADMIN et INGENIEUR uniquement */}
+          {peutModifier && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 rounded-lg text-slate-500 hover:bg-blue-50 hover:text-blue-600"
+              onClick={() => onEdit(equipement)}
+            >
+              <Edit className="h-3.5 w-3.5" />
+            </Button>
+          )}
+          {/* Bouton supprimer — ADMIN uniquement */}
+          {peutSupprimer && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
+              onClick={() => onDelete(equipement)}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          )}
         </div>
       </div>
     </div>
@@ -184,6 +198,15 @@ const EquipementCard: React.FC<EquipementCardProps> = ({
 };
 
 const EquipementsPage: React.FC = () => {
+  // Récupération du rôle de l'utilisateur connecté pour le contrôle d'accès
+  const { user } = useAuthStore();
+  const role = user?.role;
+
+  // Droits selon le rôle : RESPONSABLE et TECHNICIEN = lecture seule
+  const peutCreer = role === Role.ADMIN || role === Role.INGENIEUR;
+  const peutModifier = role === Role.ADMIN || role === Role.INGENIEUR;
+  const peutSupprimer = role === Role.ADMIN;
+
   const [filters, setFilters] = useState<EquipementFilters>({ page: 0, size: 12 });
   const [searchInput, setSearchInput] = useState('');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -368,13 +391,16 @@ const EquipementsPage: React.FC = () => {
             Inventaire et suivi des équipements de la laverie
           </p>
         </div>
-        <Button
-          onClick={handleOpenCreate}
-          className="gap-2 bg-[#00843D] hover:bg-[#006B31] text-white font-medium shadow-sm rounded-lg px-4"
-        >
-          <Plus className="h-4 w-4" />
-          Nouvel équipement
-        </Button>
+        {/* Bouton visible uniquement pour ADMIN et INGENIEUR */}
+        {peutCreer && (
+          <Button
+            onClick={handleOpenCreate}
+            className="gap-2 bg-[#00843D] hover:bg-[#006B31] text-white font-medium shadow-sm rounded-lg px-4"
+          >
+            <Plus className="h-4 w-4" />
+            Nouvel équipement
+          </Button>
+        )}
       </div>
 
       {/* ── Statistiques rapides ── */}
@@ -463,6 +489,8 @@ const EquipementsPage: React.FC = () => {
               onEdit={handleOpenEdit}
               onDelete={handleOpenDelete}
               onQrCode={handleOpenQrCode}
+              peutModifier={peutModifier}
+              peutSupprimer={peutSupprimer}
             />
           ))}
         </div>

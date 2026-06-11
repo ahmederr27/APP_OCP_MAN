@@ -92,7 +92,7 @@ export const useCreateIntervention = () => {
       queryClient.invalidateQueries({ queryKey: interventionKeys.lists() });
       toast.success('Intervention créée avec succès');
     },
-    onError: () => toast.error("Erreur lors de la création (mode démo : lecture seule)"),
+    onError: (error: Error) => toast.error(error?.message ?? 'Erreur lors de la création'),
   });
 };
 

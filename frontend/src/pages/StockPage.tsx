@@ -1,5 +1,7 @@
 // Page de gestion du stock de pièces de rechange
 import { useState } from 'react';
+import { useAuthStore } from '@/store/authStore';
+import { Role } from '@/types/auth';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -82,6 +84,22 @@ const mouvementSchema = z.object({
 type MouvementFormData = z.infer<typeof mouvementSchema>;
 
 const StockPage: React.FC = () => {
+  // Récupération du rôle de l'utilisateur connecté pour le contrôle d'accès
+  const { user } = useAuthStore();
+  const role = user?.role;
+
+  // Droits selon le rôle :
+  // TECHNICIEN = sortie de stock uniquement (déclarer pièces utilisées)
+  // RESPONSABLE = lecture seule
+  // INGENIEUR / ADMIN = CRUD complet
+  const peutCreer = role === Role.ADMIN || role === Role.INGENIEUR;
+  const peutModifier = role === Role.ADMIN || role === Role.INGENIEUR;
+  const peutSupprimer = role === Role.ADMIN;
+  const peutEntreeStock = role === Role.ADMIN || role === Role.INGENIEUR;
+  const peutSortieStock =
+    role === Role.ADMIN || role === Role.INGENIEUR || role === Role.TECHNICIEN;
+  const peutExporter = role === Role.ADMIN || role === Role.RESPONSABLE || role === Role.INGENIEUR;
+
   const [filters, setFilters] = useState<StockFilters>({ page: 0, size: 15 });
   const [searchInput, setSearchInput] = useState('');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -202,27 +220,33 @@ const StockPage: React.FC = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExport}
-            disabled={isExporting}
-            className="border-slate-200 hover:bg-slate-50 rounded-lg font-medium"
-          >
-            {isExporting ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#00843D]" />
-            ) : (
-              <Download className="mr-2 h-4 w-4" />
-            )}
-            Export Excel
-          </Button>
-          <Button
-            onClick={handleOpenCreate}
-            className="gap-2 bg-[#00843D] hover:bg-[#006B31] text-white font-medium shadow-sm rounded-lg px-4"
-          >
-            <Plus className="h-4 w-4" />
-            Nouvelle pièce
-          </Button>
+          {/* Export Excel — ADMIN, RESPONSABLE et INGENIEUR uniquement */}
+          {peutExporter && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExport}
+              disabled={isExporting}
+              className="border-slate-200 hover:bg-slate-50 rounded-lg font-medium"
+            >
+              {isExporting ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#00843D]" />
+              ) : (
+                <Download className="mr-2 h-4 w-4" />
+              )}
+              Export Excel
+            </Button>
+          )}
+          {/* Nouvelle pièce — ADMIN et INGENIEUR uniquement */}
+          {peutCreer && (
+            <Button
+              onClick={handleOpenCreate}
+              className="gap-2 bg-[#00843D] hover:bg-[#006B31] text-white font-medium shadow-sm rounded-lg px-4"
+            >
+              <Plus className="h-4 w-4" />
+              Nouvelle pièce
+            </Button>
+          )}
         </div>
       </div>
 
@@ -376,42 +400,54 @@ const StockPage: React.FC = () => {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-green-600 hover:text-green-700 hover:bg-green-50"
-                            onClick={() => handleOpenEntree(piece)}
-                            title="Entrée stock"
-                          >
-                            <TrendingUp className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
-                            onClick={() => handleOpenSortie(piece)}
-                            title="Sortie stock"
-                          >
-                            <TrendingDown className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7"
-                            onClick={() => handleOpenEdit(piece)}
-                            title="Modifier"
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-red-500 hover:text-red-700 hover:bg-red-50"
-                            onClick={() => { setSelectedPiece(piece); setIsDeleteOpen(true); }}
-                            title="Supprimer"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          {/* Entrée stock — ADMIN et INGENIEUR uniquement */}
+                          {peutEntreeStock && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-green-600 hover:text-green-700 hover:bg-green-50"
+                              onClick={() => handleOpenEntree(piece)}
+                              title="Entrée stock"
+                            >
+                              <TrendingUp className="h-4 w-4" />
+                            </Button>
+                          )}
+                          {/* Sortie stock — ADMIN, INGENIEUR et TECHNICIEN */}
+                          {peutSortieStock && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
+                              onClick={() => handleOpenSortie(piece)}
+                              title="Sortie stock"
+                            >
+                              <TrendingDown className="h-4 w-4" />
+                            </Button>
+                          )}
+                          {/* Modifier — ADMIN et INGENIEUR uniquement */}
+                          {peutModifier && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              onClick={() => handleOpenEdit(piece)}
+                              title="Modifier"
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                          )}
+                          {/* Supprimer — ADMIN uniquement */}
+                          {peutSupprimer && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-red-500 hover:text-red-700 hover:bg-red-50"
+                              onClick={() => { setSelectedPiece(piece); setIsDeleteOpen(true); }}
+                              title="Supprimer"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

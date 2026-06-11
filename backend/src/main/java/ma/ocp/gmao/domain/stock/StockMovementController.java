@@ -13,6 +13,7 @@ import ma.ocp.gmao.domain.stock.dto.MouvementRequest;
 import ma.ocp.gmao.domain.stock.dto.PieceDto;
 import ma.ocp.gmao.domain.user.User;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,8 +34,10 @@ public class StockMovementController {
 
     /**
      * Enregistre une entrée en stock.
+     * Accès : ADMIN, INGENIEUR (les techniciens ne peuvent pas faire d'entrées)
      */
     @PostMapping("/entree")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INGENIEUR')")
     @Operation(summary = "Entrée en stock")
     public ResponseEntity<ApiResponse<PieceDto>> entreeStock(
             @Valid @RequestBody MouvementRequest request,
@@ -45,8 +48,10 @@ public class StockMovementController {
 
     /**
      * Enregistre une sortie de stock.
+     * Accès : ADMIN, INGENIEUR, TECHNICIEN (déclarer pièces utilisées)
      */
     @PostMapping("/sortie")
+    @PreAuthorize("hasAnyRole('ADMIN', 'INGENIEUR', 'TECHNICIEN')")
     @Operation(summary = "Sortie de stock")
     public ResponseEntity<ApiResponse<PieceDto>> sortieStock(
             @Valid @RequestBody MouvementRequest request,

@@ -112,7 +112,7 @@ export const useCreatePiece = () => {
       queryClient.invalidateQueries({ queryKey: stockKeys.pieces() });
       toast.success('Pièce créée avec succès');
     },
-    onError: () => toast.error("Erreur lors de la création (mode démo : lecture seule)"),
+    onError: (error: Error) => toast.error(error?.message ?? 'Erreur lors de la création'),
   });
 };
 

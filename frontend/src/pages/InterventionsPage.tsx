@@ -14,7 +14,10 @@ import {
   ChevronRight,
   Loader2,
   Wrench,
+  AlertCircle,
 } from 'lucide-react';
+import { useAuthStore } from '@/store/authStore';
+import { Role } from '@/types/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -49,6 +52,7 @@ import {
   useDeleteIntervention,
   useChangerStatut,
 } from '@/hooks/useInterventions';
+import { useEquipements } from '@/hooks/useEquipements';
 import {
   StatutIntervention,
   StatutInterventionLabels,
@@ -78,6 +82,20 @@ const interventionSchema = z.object({
 type InterventionFormData = z.infer<typeof interventionSchema>;
 
 const InterventionsPage: React.FC = () => {
+  // Récupération du rôle de l'utilisateur connecté pour le contrôle d'accès
+  const { user } = useAuthStore();
+  const role = user?.role;
+
+  // Droits selon le rôle
+  const peutCreer = role === Role.ADMIN || role === Role.INGENIEUR;
+  const peutModifier = role === Role.ADMIN || role === Role.INGENIEUR;
+  const peutSupprimer = role === Role.ADMIN;
+  const peutChangerStatut =
+    role === Role.ADMIN ||
+    role === Role.RESPONSABLE ||
+    role === Role.INGENIEUR ||
+    role === Role.TECHNICIEN;
+
   // États de filtrage et pagination
   const [filters, setFilters] = useState<InterventionFilters>({ page: 0, size: 10 });
   const [searchInput, setSearchInput] = useState('');
@@ -91,6 +109,9 @@ const InterventionsPage: React.FC = () => {
 
   // Hooks de données
   const { data: pageData, isLoading } = useInterventions(filters);
+  // Charge tous les équipements pour le Select du formulaire
+  const { data: equipementsData } = useEquipements({ size: 100 });
+  const equipementsList = equipementsData?.content ?? [];
   const createMutation = useCreateIntervention();
   const updateMutation = useUpdateIntervention();
   const deleteMutation = useDeleteIntervention();
@@ -187,13 +208,16 @@ const InterventionsPage: React.FC = () => {
             Gestion des demandes de maintenance et interventions
           </p>
         </div>
-        <Button
-          onClick={handleOpenCreate}
-          className="gap-2 bg-[#00843D] hover:bg-[#006B31] text-white font-medium shadow-sm rounded-lg px-4"
-        >
-          <Plus className="h-4 w-4" />
-          Nouvelle intervention
-        </Button>
+        {/* Bouton visible uniquement pour ADMIN et INGENIEUR */}
+        {peutCreer && (
+          <Button
+            onClick={handleOpenCreate}
+            className="gap-2 bg-[#00843D] hover:bg-[#006B31] text-white font-medium shadow-sm rounded-lg px-4"
+          >
+            <Plus className="h-4 w-4" />
+            Nouvelle intervention
+          </Button>
+        )}
       </div>
 
       {/* ── Filtres ── */}
@@ -376,6 +400,7 @@ const InterventionsPage: React.FC = () => {
                     </TableCell>
                     <TableCell className="py-3.5">
                       <div className="flex items-center justify-end gap-1">
+                        {/* Bouton détail — visible par tous */}
                         <Button
                           variant="ghost"
                           size="icon"
@@ -388,27 +413,33 @@ const InterventionsPage: React.FC = () => {
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 rounded-lg hover:bg-blue-50 text-slate-500 hover:text-blue-600"
-                          onClick={() => handleOpenEdit(intervention)}
-                          title="Modifier"
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600"
-                          onClick={() => {
-                            setSelectedIntervention(intervention);
-                            setIsDeleteOpen(true);
-                          }}
-                          title="Supprimer"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        {/* Bouton modifier — ADMIN et INGENIEUR uniquement */}
+                        {peutModifier && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 rounded-lg hover:bg-blue-50 text-slate-500 hover:text-blue-600"
+                            onClick={() => handleOpenEdit(intervention)}
+                            title="Modifier"
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        )}
+                        {/* Bouton supprimer — ADMIN uniquement */}
+                        {peutSupprimer && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600"
+                            onClick={() => {
+                              setSelectedIntervention(intervention);
+                              setIsDeleteOpen(true);
+                            }}
+                            title="Supprimer"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -523,17 +554,27 @@ const InterventionsPage: React.FC = () => {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-slate-700" htmlFor="equipementId">
-                ID Équipement *
-              </Label>
-              <Input
-                id="equipementId"
-                placeholder="UUID de l'équipement"
-                {...register('equipementId')}
-                className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
-              />
+              <Label className="text-sm font-medium text-slate-700">Équipement *</Label>
+              <Select
+                value={watch('equipementId')}
+                onValueChange={(v) => setValue('equipementId', v, { shouldValidate: true })}
+              >
+                <SelectTrigger className="border-slate-200">
+                  <SelectValue placeholder="Sélectionner un équipement" />
+                </SelectTrigger>
+                <SelectContent>
+                  {equipementsList.map((eq) => (
+                    <SelectItem key={eq.id} value={eq.id}>
+                      {eq.nom} — {eq.reference}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {errors.equipementId && (
-                <p className="text-xs text-red-500 font-medium">{errors.equipementId.message}</p>
+                <p className="text-xs text-red-500 font-medium flex items-center gap-1">
+                  <AlertCircle className="h-3 w-3" />
+                  {errors.equipementId.message}
+                </p>
               )}
             </div>
             <DialogFooter className="gap-2">
@@ -630,8 +671,8 @@ const InterventionsPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Changement de statut */}
-            {selectedIntervention && (
+            {/* Changement de statut — visible pour tous les rôles autorisés */}
+            {selectedIntervention && peutChangerStatut && (
               <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 space-y-2.5">
                 <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Changer le statut

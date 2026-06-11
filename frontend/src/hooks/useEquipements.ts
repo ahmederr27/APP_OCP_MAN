@@ -86,7 +86,7 @@ export const useCreateEquipement = () => {
       queryClient.invalidateQueries({ queryKey: equipementKeys.lists() });
       toast.success('Équipement créé avec succès');
     },
-    onError: () => toast.error("Erreur lors de la création (mode démo : lecture seule)"),
+    onError: (error: Error) => toast.error(error?.message ?? 'Erreur lors de la création'),
   });
 };
 
