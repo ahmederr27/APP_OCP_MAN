@@ -10,8 +10,6 @@ import {
   Eye,
   Edit,
   Trash2,
-  ChevronLeft,
-  ChevronRight,
   Loader2,
   Wrench,
   AlertCircle,
@@ -106,8 +104,8 @@ const InterventionsPage: React.FC = () => {
     role === Role.INGENIEUR ||
     role === Role.TECHNICIEN;
 
-  // États de filtrage et pagination
-  const [filters, setFilters] = useState<InterventionFilters>({ page: 0, size: 10 });
+  // Filtres — size élevé pour tout afficher sur une seule page
+  const [filters, setFilters] = useState<InterventionFilters>({ page: 0, size: 1000 });
   const [searchInput, setSearchInput] = useState('');
 
   // États des modals
@@ -230,8 +228,6 @@ const InterventionsPage: React.FC = () => {
   };
 
   const interventions = pageData?.content ?? [];
-  const totalPages = pageData?.totalPages ?? 0;
-  const currentPage = filters.page ?? 0;
 
   return (
     <div className="space-y-6">
@@ -527,36 +523,6 @@ const InterventionsPage: React.FC = () => {
           )}
         </CardContent>
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-100 px-6 py-4">
-            <p className="text-sm text-slate-500 font-medium">
-              Page {currentPage + 1} sur {totalPages}
-            </p>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setFilters((prev) => ({ ...prev, page: currentPage - 1 }))}
-                disabled={currentPage === 0}
-                className="border-slate-200 hover:bg-slate-50 rounded-lg"
-              >
-                <ChevronLeft className="h-4 w-4 mr-1" />
-                Précédent
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setFilters((prev) => ({ ...prev, page: currentPage + 1 }))}
-                disabled={currentPage >= totalPages - 1}
-                className="border-slate-200 hover:bg-slate-50 rounded-lg"
-              >
-                Suivant
-                <ChevronRight className="h-4 w-4 ml-1" />
-              </Button>
-            </div>
-          </div>
-        )}
       </Card>
 
       {/* ── Modal de création ── */}
