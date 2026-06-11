@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import ma.ocp.gmao.common.ApiResponse;
 import ma.ocp.gmao.common.PageResponse;
 import ma.ocp.gmao.domain.user.dto.CreateUserRequest;
+import ma.ocp.gmao.domain.user.dto.UpdateUserRequest;
 import ma.ocp.gmao.domain.user.dto.UserDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -81,9 +83,24 @@ public class UserController {
     @Operation(summary = "Mettre à jour un utilisateur")
     public ResponseEntity<ApiResponse<UserDto>> updateUtilisateur(
             @PathVariable UUID id,
-            @Valid @RequestBody CreateUserRequest request) {
+            @Valid @RequestBody UpdateUserRequest request) {
         UserDto updated = userService.updateUtilisateur(id, request);
         return ResponseEntity.ok(ApiResponse.success("Utilisateur mis à jour", updated));
+    }
+
+    /**
+     * Active ou désactive un utilisateur.
+     * Accès : ADMIN uniquement
+     */
+    @PatchMapping("/{id}/actif")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Activer / désactiver un utilisateur")
+    public ResponseEntity<ApiResponse<Void>> toggleActif(
+            @PathVariable UUID id,
+            @RequestBody Map<String, Boolean> body) {
+        boolean actif = Boolean.TRUE.equals(body.get("actif"));
+        userService.toggleActif(id, actif);
+        return ResponseEntity.ok(ApiResponse.success(actif ? "Utilisateur activé" : "Utilisateur désactivé"));
     }
 
     /**

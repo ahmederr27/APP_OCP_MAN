@@ -94,10 +94,10 @@ const schemaUtilisateur = z.object({
   role: z.nativeEnum(Role, { errorMap: () => ({ message: 'Rôle requis' }) }),
   telephone: z
     .string()
-    .regex(/^(\+212|0)[5-7]\d{8}$/, 'Numéro marocain invalide')
+    .max(20, 'Numéro trop long')
     .optional()
     .or(z.literal('')),
-  motDePasse: z
+  password: z
     .string()
     .min(8, 'Minimum 8 caractères')
     .regex(/[A-Z]/, '1 majuscule requise')
@@ -125,10 +125,10 @@ const FormulaireUtilisateurComp: React.FC<FormulaireUtilisateurProps> = ({
 }) => {
   const schema = modeModification
     ? schemaUtilisateur.extend({
-        motDePasse: z.string().optional().or(z.literal('')),
+        password: z.string().optional().or(z.literal('')),
       })
     : schemaUtilisateur.extend({
-        motDePasse: z
+        password: z
           .string()
           .min(8, 'Minimum 8 caractères')
           .regex(/[A-Z]/, '1 majuscule requise')
@@ -231,10 +231,10 @@ const FormulaireUtilisateurComp: React.FC<FormulaireUtilisateurProps> = ({
           id="u-mdp"
           type="password"
           placeholder={modeModification ? 'Laisser vide pour ne pas modifier' : 'Admin123!'}
-          className={cn(errors.motDePasse && 'border-red-500')}
-          {...register('motDePasse')}
+          className={cn(errors.password && 'border-red-500')}
+          {...register('password')}
         />
-        {errors.motDePasse && <p className="text-xs text-red-500">{errors.motDePasse.message}</p>}
+        {errors.password && <p className="text-xs text-red-500">{errors.password.message}</p>}
       </div>
 
       <DialogFooter>
@@ -597,7 +597,7 @@ const UsersPage: React.FC = () => {
                 email: dialogModifier.email,
                 role: dialogModifier.role,
                 telephone: dialogModifier.telephone ?? '',
-                motDePasse: '',
+                password: '',
               }}
               onSoumettre={(donnees) =>
                 modifierMutation.mutate({ id: dialogModifier.id, donnees })

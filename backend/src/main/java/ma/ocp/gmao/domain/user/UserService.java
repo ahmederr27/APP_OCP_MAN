@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import ma.ocp.gmao.common.PageResponse;
 import ma.ocp.gmao.domain.user.dto.CreateUserRequest;
+import ma.ocp.gmao.domain.user.dto.UpdateUserRequest;
 import ma.ocp.gmao.domain.user.dto.UserDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -103,25 +104,24 @@ public class UserService implements UserDetailsService {
 
     /**
      * Met à jour un utilisateur existant.
-     *
-     * @param id      Identifiant de l'utilisateur
-     * @param request Nouvelles données
-     * @return DTO de l'utilisateur mis à jour
      */
     @Transactional
-    public UserDto updateUtilisateur(UUID id, CreateUserRequest request) {
+    public UserDto updateUtilisateur(UUID id, UpdateUserRequest request) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Utilisateur non trouvé avec l'id : " + id));
 
-        // Vérification de l'unicité de l'email si modifié
         if (!user.getEmail().equals(request.getEmail()) &&
                 userRepository.existsByEmail(request.getEmail())) {
             throw new IllegalArgumentException("L'email '" + request.getEmail() + "' est déjà utilisé");
         }
 
-        userMapper.updateFromRequest(request, user);
+        user.setNom(request.getNom());
+        user.setPrenom(request.getPrenom());
+        user.setEmail(request.getEmail());
+        user.setRole(request.getRole());
+        user.setTelephone(request.getTelephone());
 
-        // Mise à jour du mot de passe si fourni
+        // Mise à jour du mot de passe uniquement si fourni
         if (request.getPassword() != null && !request.getPassword().isBlank()) {
             user.setPassword(passwordEncoder.encode(request.getPassword()));
         }
@@ -130,6 +130,18 @@ public class UserService implements UserDetailsService {
         log.info("Utilisateur mis à jour : {} ({})", saved.getNomComplet(), saved.getEmail());
 
         return userMapper.toDto(saved);
+    }
+
+    /**
+     * Active ou désactive un utilisateur.
+     */
+    @Transactional
+    public void toggleActif(UUID id, boolean actif) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Utilisateur non trouvé avec l'id : " + id));
+        user.setActif(actif);
+        userRepository.save(user);
+        log.info("Utilisateur {} : {}", actif ? "activé" : "désactivé", user.getEmail());
     }
 
     /**
