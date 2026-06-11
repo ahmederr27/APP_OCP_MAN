@@ -126,13 +126,15 @@ public class StockService {
     }
 
     /**
-     * Supprime une pièce de rechange.
+     * Supprime une pièce de rechange ainsi que son historique de mouvements.
      */
     @Transactional
     public void deletePiece(UUID id) {
         if (!pieceRepository.existsById(id)) {
             throw new EntityNotFoundException("Pièce non trouvée avec l'id : " + id);
         }
+        // Supprime d'abord les mouvements liés pour éviter la violation de contrainte FK
+        mouvementRepository.deleteByPieceId(id);
         pieceRepository.deleteById(id);
         log.info("Pièce supprimée : {}", id);
     }

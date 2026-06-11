@@ -46,4 +46,9 @@ public interface MouvementRepository extends JpaRepository<MouvementStock, UUID>
      * Historique paginé de tous les mouvements
      */
     Page<MouvementStock> findAllByOrderByDateMouvementDesc(Pageable pageable);
+
+    /**
+     * Supprime tous les mouvements d'une pièce (avant suppression de la pièce)
+     */
+    void deleteByPieceId(UUID pieceId);
 }
