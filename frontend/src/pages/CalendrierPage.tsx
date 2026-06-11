@@ -184,38 +184,40 @@ const CalendrierPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
+      {/* ── En-tête ── */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Calendrier des interventions</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            Calendrier des interventions
+          </h1>
+          <p className="text-sm text-slate-500 mt-1 font-medium">
             Planification et suivi des interventions par technicien
           </p>
         </div>
         {isLoading && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
+          <div className="flex items-center gap-2 text-sm text-slate-500 font-medium">
+            <Loader2 className="h-4 w-4 animate-spin text-[#00843D]" />
             Chargement...
           </div>
         )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-4">
-        {/* Légende et statistiques */}
+        {/* ── Légende et statistiques ── */}
         <div className="space-y-4">
           {/* Légende des couleurs */}
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <Info className="h-4 w-4" />
+              <CardTitle className="flex items-center gap-2">
+                <Info className="h-4 w-4 text-slate-400" />
                 Légende
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-2.5">
               {legendeStatuts.map(({ couleur, label }) => (
-                <div key={label} className="flex items-center gap-2">
-                  <div className={`h-3 w-3 rounded-full ${couleur}`} />
-                  <span className="text-sm text-gray-600">{label}</span>
+                <div key={label} className="flex items-center gap-2.5">
+                  <div className={`h-2.5 w-2.5 rounded-full flex-shrink-0 ${couleur}`} />
+                  <span className="text-sm text-slate-600 font-medium">{label}</span>
                 </div>
               ))}
             </CardContent>
@@ -224,15 +226,15 @@ const CalendrierPage: React.FC = () => {
           {/* Résumé du mois */}
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="h-4 w-4 text-slate-400" />
                 Ce mois-ci
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-2.5">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Total</span>
-                <span className="font-medium">{calendarEvents.length}</span>
+                <span className="text-slate-500 font-medium">Total</span>
+                <span className="font-bold text-slate-900">{calendarEvents.length}</span>
               </div>
               {legendeStatuts.map(({ statut, label }) => {
                 const count = calendarEvents.filter(
@@ -240,8 +242,8 @@ const CalendrierPage: React.FC = () => {
                 ).length;
                 return count > 0 ? (
                   <div key={statut} className="flex justify-between text-sm">
-                    <span className="text-gray-500">{label}</span>
-                    <span className="font-medium">{count}</span>
+                    <span className="text-slate-500">{label}</span>
+                    <span className="font-semibold text-slate-700">{count}</span>
                   </div>
                 ) : null;
               })}
@@ -251,16 +253,16 @@ const CalendrierPage: React.FC = () => {
           {/* Prochaines interventions */}
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Prochaines interventions</CardTitle>
+              <CardTitle>Prochaines interventions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {calendarEvents
                 .filter((e) => e.start && new Date(e.start) >= new Date())
                 .slice(0, 4)
                 .map((event) => (
-                  <div key={event.id} className="rounded-md bg-gray-50 p-2">
-                    <p className="text-xs font-medium text-gray-900 truncate">{event.title}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">
+                  <div key={event.id} className="rounded-lg bg-slate-50 border border-slate-100 p-2.5">
+                    <p className="text-xs font-semibold text-slate-800 truncate">{event.title}</p>
+                    <p className="text-xs text-slate-500 mt-0.5 font-medium">
                       {new Date(event.start).toLocaleDateString('fr-FR', {
                         day: 'numeric',
                         month: 'short',
@@ -269,7 +271,7 @@ const CalendrierPage: React.FC = () => {
                   </div>
                 ))}
               {calendarEvents.filter((e) => e.start && new Date(e.start) >= new Date()).length === 0 && (
-                <p className="text-xs text-gray-400 text-center py-2">Aucune intervention planifiée</p>
+                <p className="text-xs text-slate-400 text-center py-2">Aucune intervention planifiée</p>
               )}
             </CardContent>
           </Card>

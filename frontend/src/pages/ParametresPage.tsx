@@ -18,24 +18,24 @@ interface ToggleProps {
 }
 
 const Toggle: React.FC<ToggleProps> = ({ active, onChange, label, description }) => (
-  <div className="flex items-center justify-between py-2">
-    <div>
-      <p className="text-sm font-medium text-gray-900">{label}</p>
-      {description && <p className="text-xs text-gray-500 mt-0.5">{description}</p>}
+  <div className="flex items-center justify-between py-2.5">
+    <div className="flex-1 min-w-0 mr-4">
+      <p className="text-sm font-medium text-slate-800">{label}</p>
+      {description && <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{description}</p>}
     </div>
     <button
       type="button"
       onClick={() => onChange(!active)}
       className={cn(
-        'relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
-        active ? 'bg-blue-600' : 'bg-gray-200',
+        'relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00843D]/30',
+        active ? 'bg-[#00843D]' : 'bg-slate-200',
       )}
       aria-checked={active}
       role="switch"
     >
       <span
         className={cn(
-          'inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow',
+          'inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow-sm',
           active ? 'translate-x-6' : 'translate-x-1',
         )}
       />
@@ -61,20 +61,20 @@ const ParametresPage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
-      {/* En-tête */}
+      {/* ── En-tête ── */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gray-800 flex items-center justify-center">
+        <div className="w-10 h-10 rounded-xl gradient-ocp flex items-center justify-center shadow-sm">
           <Settings className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Paramètres système</h1>
-          <p className="text-sm text-gray-500">Configuration générale de l'application GMAO</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Paramètres système</h1>
+          <p className="text-sm text-slate-500 font-medium">Configuration générale de l'application GMAO</p>
         </div>
       </div>
 
-      {/* Bannière mode démo */}
+      {/* ── Bannière mode démo ── */}
       {isDemoMode && (
-        <div className="flex items-center gap-3 p-3 bg-orange-50 border border-orange-200 rounded-xl text-orange-700 text-sm">
+        <div className="flex items-center gap-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-700 text-sm font-medium">
           <Database className="w-5 h-5 flex-shrink-0" />
           <span>
             <strong>Mode démo actif</strong> — les modifications ne sont pas persistées (backend requis).
@@ -85,46 +85,51 @@ const ParametresPage: React.FC = () => {
       {/* 1. Paramètres généraux */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Settings className="w-5 h-5 text-gray-600" />
+          <CardTitle className="flex items-center gap-2">
+            <Settings className="w-5 h-5 text-slate-500" />
             Paramètres généraux
           </CardTitle>
           <CardDescription>Informations de base de l'application</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="space-y-1">
-            <Label htmlFor="nom-app">Nom de l'application</Label>
+          <div className="space-y-1.5">
+            <Label className="text-sm font-medium text-slate-700" htmlFor="nom-app">
+              Nom de l'application
+            </Label>
             <Input
               id="nom-app"
               value={nomApplication}
               onChange={(e) => setNomApplication(e.target.value)}
               placeholder="Nom de l'application"
+              className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
             />
           </div>
 
-          <div className="space-y-1">
-            <Label htmlFor="site">Site</Label>
+          <div className="space-y-1.5">
+            <Label className="text-sm font-medium text-slate-700" htmlFor="site">Site</Label>
             <Input
               id="site"
               value="Laverie de Benguerir — MIG/B/L"
               readOnly
-              className="bg-gray-50 text-gray-500 cursor-not-allowed"
+              className="bg-slate-50 text-slate-500 cursor-not-allowed border-slate-200"
             />
-            <p className="text-xs text-gray-400">Le site ne peut pas être modifié.</p>
+            <p className="text-xs text-slate-400">Le site ne peut pas être modifié.</p>
           </div>
 
-          <div className="space-y-1">
-            <Label htmlFor="version">Version de l'application</Label>
+          <div className="space-y-1.5">
+            <Label className="text-sm font-medium text-slate-700" htmlFor="version">
+              Version de l'application
+            </Label>
             <Input
               id="version"
               value="1.0.0"
               readOnly
-              className="bg-gray-50 text-gray-500 cursor-not-allowed"
+              className="bg-slate-50 text-slate-500 cursor-not-allowed border-slate-200"
             />
           </div>
 
           <div className="flex justify-end">
-            <Button size="sm" className="flex items-center gap-2">
+            <Button size="sm" className="flex items-center gap-2 bg-[#00843D] hover:bg-[#006B31] text-white rounded-lg shadow-sm">
               <Save className="w-4 h-4" />
               Enregistrer
             </Button>

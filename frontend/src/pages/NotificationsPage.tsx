@@ -51,12 +51,12 @@ const fondParType = (type: TypeNotification): string => {
 
 // ----- Carte squelette de chargement -----
 const SkeletonCard: React.FC = () => (
-  <div className="flex items-start gap-4 p-4 border rounded-xl animate-pulse bg-white">
-    <div className="w-10 h-10 rounded-full bg-gray-200 flex-shrink-0" />
+  <div className="flex items-start gap-4 p-4 border border-slate-100 rounded-xl animate-pulse bg-white">
+    <div className="w-10 h-10 rounded-xl bg-slate-100 flex-shrink-0" />
     <div className="flex-1 space-y-2">
-      <div className="h-4 bg-gray-200 rounded w-3/4" />
-      <div className="h-3 bg-gray-100 rounded w-full" />
-      <div className="h-3 bg-gray-100 rounded w-1/3" />
+      <div className="h-4 bg-slate-100 rounded-lg w-3/4" />
+      <div className="h-3 bg-slate-50 rounded-lg w-full" />
+      <div className="h-3 bg-slate-50 rounded-lg w-1/3" />
     </div>
   </div>
 );
@@ -78,8 +78,8 @@ const CarteNotification: React.FC<CarteNotificationProps> = ({
   return (
     <div
       className={cn(
-        'flex items-start gap-4 p-4 border rounded-xl transition-all cursor-pointer hover:shadow-sm',
-        notification.lu ? 'bg-white border-gray-100' : fondParType(type),
+        'flex items-start gap-4 p-4 border rounded-xl transition-all cursor-pointer hover:shadow-card-hover',
+        notification.lu ? 'bg-white border-slate-100 hover:border-slate-200' : fondParType(type),
       )}
       onClick={() => !notification.lu && onMarquerLu(notification.id)}
       role="button"
@@ -91,40 +91,40 @@ const CarteNotification: React.FC<CarteNotificationProps> = ({
       }}
     >
       {/* Icône du type */}
-      <div className="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center flex-shrink-0 shadow-sm">
+      <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center flex-shrink-0 shadow-card">
         {iconeParType(type)}
       </div>
 
       {/* Contenu */}
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
-          <p className={cn('text-sm font-semibold text-gray-900', notification.lu && 'font-medium')}>
+          <p className={cn('text-sm font-semibold text-slate-900', notification.lu && 'font-medium text-slate-700')}>
             {notification.titre}
           </p>
           {!notification.lu && (
-            <Badge className="bg-blue-600 text-white text-[10px] px-1.5 py-0 flex-shrink-0">
+            <Badge className="bg-[#00843D] text-white text-[10px] px-1.5 py-0 flex-shrink-0 font-semibold">
               Nouveau
             </Badge>
           )}
         </div>
-        <p className="text-sm text-gray-600 mt-0.5 line-clamp-2">{notification.message}</p>
+        <p className="text-sm text-slate-600 mt-0.5 line-clamp-2 leading-relaxed">{notification.message}</p>
         <div className="flex items-center gap-2 mt-1.5">
-          <span className="text-xs text-gray-400">
+          <span className="text-xs text-slate-400 font-medium">
             {TypeNotificationLabels[type] ?? 'Notification'}
           </span>
-          <span className="text-xs text-gray-300">·</span>
-          <span className="text-xs text-gray-400">{formatRelativeTime(notification.createdAt)}</span>
+          <span className="text-xs text-slate-300">·</span>
+          <span className="text-xs text-slate-400">{formatRelativeTime(notification.createdAt)}</span>
         </div>
       </div>
 
       {/* Indicateur non lu */}
       {!notification.lu && (
-        <div className="w-2.5 h-2.5 rounded-full bg-blue-500 flex-shrink-0 mt-1.5" />
+        <div className="w-2.5 h-2.5 rounded-full bg-[#00843D] flex-shrink-0 mt-1.5" />
       )}
 
       {/* Spinner lors du marquage */}
       {isLoading && (
-        <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin flex-shrink-0 mt-1" />
+        <div className="w-4 h-4 border-2 border-[#00843D] border-t-transparent rounded-full animate-spin flex-shrink-0 mt-1" />
       )}
     </div>
   );
@@ -154,15 +154,15 @@ const NotificationsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* En-tête de la page */}
+      {/* ── En-tête de la page ── */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl gradient-ocp flex items-center justify-center shadow-sm">
             <Bell className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
-            <p className="text-sm text-gray-500">
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Notifications</h1>
+            <p className="text-sm text-slate-500 font-medium">
               {aNonLues
                 ? `${nonLues.length} notification${nonLues.length > 1 ? 's' : ''} non lue${nonLues.length > 1 ? 's' : ''}`
                 : 'Toutes les notifications sont lues'}
@@ -177,7 +177,7 @@ const NotificationsPage: React.FC = () => {
             size="sm"
             onClick={handleMarquerToutLu}
             disabled={marquerToutLuMutation.isPending}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 border-slate-200 hover:bg-slate-50 rounded-lg font-medium"
           >
             <CheckCheck className="w-4 h-4" />
             Tout marquer comme lu
@@ -187,7 +187,7 @@ const NotificationsPage: React.FC = () => {
 
       {/* Gestion de l'erreur de chargement */}
       {error && (
-        <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+        <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           Impossible de charger les notifications. Veuillez réessayer.
         </div>
@@ -207,12 +207,12 @@ const NotificationsPage: React.FC = () => {
         <>
           {notifications.length === 0 ? (
             // État vide
-            <div className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="w-20 h-20 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
-                <Bell className="w-10 h-10 text-gray-300" />
+            <div className="flex flex-col items-center justify-center py-20 text-center rounded-xl border border-dashed border-slate-200 bg-white">
+              <div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mb-4">
+                <Bell className="w-8 h-8 text-slate-300" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-1">Aucune notification</h3>
-              <p className="text-sm text-gray-400">
+              <h3 className="text-base font-semibold text-slate-700 mb-1">Aucune notification</h3>
+              <p className="text-sm text-slate-400">
                 Vous n'avez reçu aucune notification pour le moment.
               </p>
             </div>

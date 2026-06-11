@@ -1,34 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Variables CSS pour shadcn/ui - Thème clair */
+/* ============================================================
+   Variables CSS — Design System GMAO OCP
+   Couleur principale : #00843D (vert OCP)
+   ============================================================ */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Fond principal : slate-50 très léger */
+    --background: 210 20% 98%;
+    --foreground: 222 47% 11%;
+
+    /* Surfaces blanches */
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    /* Couleur primaire : vert OCP */
+    --popover-foreground: 222 47% 11%;
+
+    /* Couleur primaire : vert OCP #00843D */
     --primary: 148 100% 26%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+
+    /* Secondaire : tons neutres */
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    /* Muted */
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    /* Accent */
+    --accent: 210 40% 96%;
+    --accent-foreground: 222 47% 11%;
+
+    /* Erreur / Destructif */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Bordures */
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
     --ring: 148 100% 26%;
-    --radius: 0.5rem;
+
+    /* Rayon global */
+    --radius: 0.625rem;
   }
 
-  /* Thème sombre */
+  /* Thème sombre — optionnel, conservé pour cohérence */
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
@@ -52,119 +72,153 @@
   }
 }
 
+/* ============================================================
+   Reset et base
+   ============================================================ */
 @layer base {
   * {
     @apply border-border;
+    box-sizing: border-box;
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-slate-50 text-foreground;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "rlig" 1, "calt" 1;
-  }
-
-  /* Scrollbar personnalisée */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  ::-webkit-scrollbar-track {
-    @apply bg-muted;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    @apply bg-muted-foreground/30 rounded-full;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted-foreground/50;
   }
 }
 
+/* ============================================================
+   Scrollbar personnalisée — fine et discrète
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #00843D;
+}
+
+/* ============================================================
+   Utilitaires personnalisés
+   ============================================================ */
 @layer utilities {
-  /* Animation d'entrée pour les cartes */
+  /* Gradient officiel OCP */
+  .gradient-ocp {
+    background: linear-gradient(135deg, #00843D 0%, #005C2A 100%);
+  }
+
+  /* Animation d'entrée page */
   .animate-fade-in {
     animation: fade-in 0.3s ease-out;
+  }
+
+  /* Ombres cartes */
+  .shadow-card {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+
+  .shadow-card-hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
   }
 
   @keyframes fade-in {
     from {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
     }
   }
-
-  /* Gradient OCP */
-  .gradient-ocp {
-    background: linear-gradient(135deg, #00843D 0%, #005C2A 100%);
-  }
-
-  /* Ombre pour les cartes KPI */
-  .card-shadow {
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
-  }
-
-  .card-shadow-md {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-  }
 }
 
-/* Style pour FullCalendar */
+/* ============================================================
+   FullCalendar — surcharge de style
+   ============================================================ */
 .fc {
-  font-family: inherit;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
 .fc .fc-toolbar-title {
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 600;
+  color: #0f172a;
 }
 
 .fc .fc-button-primary {
-  background-color: hsl(var(--primary)) !important;
-  border-color: hsl(var(--primary)) !important;
+  background-color: #00843D !important;
+  border-color: #00843D !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  border-radius: 0.5rem !important;
 }
 
 .fc .fc-button-primary:hover {
+  background-color: #006B31 !important;
+  border-color: #006B31 !important;
+}
+
+.fc .fc-button-primary:not(:disabled):active,
+.fc .fc-button-primary:not(:disabled).fc-button-active {
   background-color: #005C2A !important;
   border-color: #005C2A !important;
 }
 
 .fc .fc-event {
   border-radius: 4px;
-  padding: 2px 4px;
-  font-size: 0.8rem;
+  padding: 2px 5px;
+  font-size: 0.75rem;
+  border: none;
 }
 
-/* Styles pour les badges de statut */
+.fc .fc-daygrid-day:hover {
+  background-color: #f8fafc;
+}
+
+/* ============================================================
+   Badges de statut des interventions
+   ============================================================ */
 .status-en-attente {
-  @apply bg-yellow-100 text-yellow-800 border-yellow-200;
+  @apply bg-amber-100 text-amber-800 border border-amber-200;
 }
 
 .status-en-cours {
-  @apply bg-blue-100 text-blue-800 border-blue-200;
+  @apply bg-blue-100 text-blue-800 border border-blue-200;
 }
 
 .status-termine {
-  @apply bg-green-100 text-green-800 border-green-200;
+  @apply bg-green-100 text-green-800 border border-green-200;
 }
 
 .status-annule {
-  @apply bg-red-100 text-red-800 border-red-200;
+  @apply bg-red-100 text-red-800 border border-red-200;
 }
 
-/* Priorités */
+/* ============================================================
+   Badges de priorité des interventions
+   ============================================================ */
 .priorite-haute {
-  @apply bg-red-100 text-red-800 border-red-200;
+  @apply bg-red-100 text-red-700 border border-red-200;
 }
 
 .priorite-moyenne {
-  @apply bg-orange-100 text-orange-800 border-orange-200;
+  @apply bg-orange-100 text-orange-700 border border-orange-200;
 }
 
 .priorite-basse {
-  @apply bg-green-100 text-green-800 border-green-200;
+  @apply bg-emerald-100 text-emerald-700 border border-emerald-200;
 }

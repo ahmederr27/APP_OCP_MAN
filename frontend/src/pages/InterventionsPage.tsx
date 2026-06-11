@@ -1,4 +1,4 @@
-// Page de gestion des interventions avec tableau, filtres et CRUD
+// Page de gestion des interventions — tableau, filtres et CRUD
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -70,7 +70,7 @@ const interventionSchema = z.object({
   titre: z.string().min(3, 'Le titre doit contenir au moins 3 caractères'),
   description: z.string().min(10, 'La description doit contenir au moins 10 caractères'),
   priorite: z.nativeEnum(PrioriteIntervention),
-  equipementId: z.string().min(1, 'L\'équipement est requis'),
+  equipementId: z.string().min(1, "L'équipement est requis"),
   technicienId: z.string().optional(),
   dureeEstimee: z.coerce.number().min(0).optional(),
 });
@@ -79,10 +79,7 @@ type InterventionFormData = z.infer<typeof interventionSchema>;
 
 const InterventionsPage: React.FC = () => {
   // États de filtrage et pagination
-  const [filters, setFilters] = useState<InterventionFilters>({
-    page: 0,
-    size: 10,
-  });
+  const [filters, setFilters] = useState<InterventionFilters>({ page: 0, size: 10 });
   const [searchInput, setSearchInput] = useState('');
 
   // États des modals
@@ -182,32 +179,35 @@ const InterventionsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
+      {/* ── En-tête ── */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Interventions</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Interventions</h1>
+          <p className="text-sm text-slate-500 mt-1 font-medium">
             Gestion des demandes de maintenance et interventions
           </p>
         </div>
-        <Button onClick={handleOpenCreate} className="gap-2">
+        <Button
+          onClick={handleOpenCreate}
+          className="gap-2 bg-[#00843D] hover:bg-[#006B31] text-white font-medium shadow-sm rounded-lg px-4"
+        >
           <Plus className="h-4 w-4" />
           Nouvelle intervention
         </Button>
       </div>
 
-      {/* Filtres */}
+      {/* ── Filtres ── */}
       <Card>
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-3">
             {/* Recherche */}
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <Input
                 placeholder="Rechercher une intervention..."
                 value={searchInput}
                 onChange={(e) => handleSearch(e.target.value)}
-                className="pl-9"
+                className="pl-9 border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
               />
             </div>
 
@@ -222,8 +222,8 @@ const InterventionsPage: React.FC = () => {
                 }))
               }
             >
-              <SelectTrigger className="w-full sm:w-44">
-                <Filter className="mr-2 h-4 w-4 text-gray-400" />
+              <SelectTrigger className="w-full sm:w-44 border-slate-200">
+                <Filter className="mr-2 h-3.5 w-3.5 text-slate-400" />
                 <SelectValue placeholder="Statut" />
               </SelectTrigger>
               <SelectContent>
@@ -247,7 +247,7 @@ const InterventionsPage: React.FC = () => {
                 }))
               }
             >
-              <SelectTrigger className="w-full sm:w-44">
+              <SelectTrigger className="w-full sm:w-44 border-slate-200">
                 <SelectValue placeholder="Priorité" />
               </SelectTrigger>
               <SelectContent>
@@ -263,13 +263,13 @@ const InterventionsPage: React.FC = () => {
         </CardContent>
       </Card>
 
-      {/* Tableau des interventions */}
+      {/* ── Tableau des interventions ── */}
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center justify-between">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center justify-between">
             <span>Liste des interventions</span>
             {pageData && (
-              <span className="text-sm font-normal text-muted-foreground">
+              <span className="text-sm font-normal text-slate-500">
                 {pageData.totalElements} résultat{pageData.totalElements > 1 ? 's' : ''}
               </span>
             )}
@@ -278,43 +278,68 @@ const InterventionsPage: React.FC = () => {
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex items-center justify-center h-48">
-              <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              <Loader2 className="h-6 w-6 animate-spin text-[#00843D]" />
             </div>
           ) : interventions.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 text-center">
-              <Wrench className="h-12 w-12 text-gray-300 mb-3" />
-              <p className="text-gray-500 font-medium">Aucune intervention trouvée</p>
-              <p className="text-sm text-gray-400 mt-1">
-                {searchInput ? 'Modifiez vos critères de recherche' : 'Créez votre première intervention'}
+              <Wrench className="h-12 w-12 text-slate-200 mb-3" />
+              <p className="text-slate-600 font-semibold">Aucune intervention trouvée</p>
+              <p className="text-sm text-slate-400 mt-1">
+                {searchInput
+                  ? 'Modifiez vos critères de recherche'
+                  : 'Créez votre première intervention'}
               </p>
             </div>
           ) : (
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Titre</TableHead>
-                  <TableHead>Équipement</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead>Priorité</TableHead>
-                  <TableHead>Technicien</TableHead>
-                  <TableHead>Date début</TableHead>
-                  <TableHead>Durée est.</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                <TableRow className="bg-slate-50 border-b border-slate-100">
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500 py-3">
+                    Titre
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500 py-3">
+                    Équipement
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500 py-3">
+                    Statut
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500 py-3">
+                    Priorité
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500 py-3">
+                    Technicien
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500 py-3">
+                    Date début
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500 py-3">
+                    Durée est.
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500 py-3 text-right">
+                    Actions
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {interventions.map((intervention) => (
-                  <TableRow key={intervention.id}>
-                    <TableCell className="font-medium max-w-[200px]">
+                  <TableRow
+                    key={intervention.id}
+                    className="border-b border-slate-100 hover:bg-slate-50 transition-colors"
+                  >
+                    <TableCell className="font-semibold text-slate-900 max-w-[200px] py-3.5">
                       <p className="truncate">{intervention.titre}</p>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="py-3.5">
                       <div>
-                        <p className="text-sm font-medium">{intervention.equipement.nom}</p>
-                        <p className="text-xs text-gray-400">{intervention.equipement.reference}</p>
+                        <p className="text-sm font-medium text-slate-800">
+                          {intervention.equipement.nom}
+                        </p>
+                        <p className="text-xs text-slate-400 font-medium">
+                          {intervention.equipement.reference}
+                        </p>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="py-3.5">
                       <span
                         className={cn(
                           'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold',
@@ -324,7 +349,7 @@ const InterventionsPage: React.FC = () => {
                         {StatutInterventionLabels[intervention.statut]}
                       </span>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="py-3.5">
                       <span
                         className={cn(
                           'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold',
@@ -334,27 +359,27 @@ const InterventionsPage: React.FC = () => {
                         {PrioriteInterventionLabels[intervention.priorite]}
                       </span>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="py-3.5">
                       {intervention.technicien ? (
-                        <span className="text-sm">
+                        <span className="text-sm font-medium text-slate-700">
                           {intervention.technicien.prenom} {intervention.technicien.nom}
                         </span>
                       ) : (
-                        <span className="text-sm text-gray-400">Non assigné</span>
+                        <span className="text-sm text-slate-400 italic">Non assigné</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-sm text-gray-600">
+                    <TableCell className="text-sm text-slate-600 font-medium py-3.5">
                       {formatDateTime(intervention.dateDebut)}
                     </TableCell>
-                    <TableCell className="text-sm text-gray-600">
+                    <TableCell className="text-sm text-slate-600 py-3.5">
                       {formatDuree(intervention.dureeEstimee)}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="py-3.5">
                       <div className="flex items-center justify-end gap-1">
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8"
+                          className="h-8 w-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-700"
                           onClick={() => {
                             setSelectedIntervention(intervention);
                             setIsDetailOpen(true);
@@ -366,7 +391,7 @@ const InterventionsPage: React.FC = () => {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8"
+                          className="h-8 w-8 rounded-lg hover:bg-blue-50 text-slate-500 hover:text-blue-600"
                           onClick={() => handleOpenEdit(intervention)}
                           title="Modifier"
                         >
@@ -375,7 +400,7 @@ const InterventionsPage: React.FC = () => {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50"
+                          className="h-8 w-8 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600"
                           onClick={() => {
                             setSelectedIntervention(intervention);
                             setIsDeleteOpen(true);
@@ -395,8 +420,8 @@ const InterventionsPage: React.FC = () => {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t p-4">
-            <p className="text-sm text-muted-foreground">
+          <div className="flex items-center justify-between border-t border-slate-100 px-6 py-4">
+            <p className="text-sm text-slate-500 font-medium">
               Page {currentPage + 1} sur {totalPages}
             </p>
             <div className="flex gap-2">
@@ -405,8 +430,9 @@ const InterventionsPage: React.FC = () => {
                 size="sm"
                 onClick={() => setFilters((prev) => ({ ...prev, page: currentPage - 1 }))}
                 disabled={currentPage === 0}
+                className="border-slate-200 hover:bg-slate-50 rounded-lg"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4 mr-1" />
                 Précédent
               </Button>
               <Button
@@ -414,59 +440,77 @@ const InterventionsPage: React.FC = () => {
                 size="sm"
                 onClick={() => setFilters((prev) => ({ ...prev, page: currentPage + 1 }))}
                 disabled={currentPage >= totalPages - 1}
+                className="border-slate-200 hover:bg-slate-50 rounded-lg"
               >
                 Suivant
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-4 w-4 ml-1" />
               </Button>
             </div>
           </div>
         )}
       </Card>
 
-      {/* Modal de création */}
+      {/* ── Modal de création ── */}
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg rounded-xl">
           <DialogHeader>
-            <DialogTitle>Nouvelle intervention</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-slate-900">Nouvelle intervention</DialogTitle>
+            <DialogDescription className="text-slate-500">
               Créer une nouvelle demande d'intervention de maintenance
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit(onCreateSubmit)} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="titre">Titre *</Label>
-              <Input id="titre" placeholder="Ex: Remplacement roulement pompe PC-01" {...register('titre')} />
-              {errors.titre && <p className="text-xs text-red-600">{errors.titre.message}</p>}
+              <Label className="text-sm font-medium text-slate-700" htmlFor="titre">
+                Titre *
+              </Label>
+              <Input
+                id="titre"
+                placeholder="Ex: Remplacement roulement pompe PC-01"
+                {...register('titre')}
+                className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
+              />
+              {errors.titre && (
+                <p className="text-xs text-red-500 font-medium">{errors.titre.message}</p>
+              )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="description">Description *</Label>
+              <Label className="text-sm font-medium text-slate-700" htmlFor="description">
+                Description *
+              </Label>
               <textarea
                 id="description"
-                className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex min-h-[80px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00843D]/20 focus:border-[#00843D] disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="Description détaillée de l'intervention..."
                 {...register('description')}
               />
-              {errors.description && <p className="text-xs text-red-600">{errors.description.message}</p>}
+              {errors.description && (
+                <p className="text-xs text-red-500 font-medium">{errors.description.message}</p>
+              )}
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>Priorité *</Label>
+                <Label className="text-sm font-medium text-slate-700">Priorité *</Label>
                 <Select
                   value={watch('priorite')}
                   onValueChange={(v) => setValue('priorite', v as PrioriteIntervention)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="border-slate-200">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {Object.entries(PrioriteInterventionLabels).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="dureeEstimee">Durée estimée (h)</Label>
+                <Label className="text-sm font-medium text-slate-700" htmlFor="dureeEstimee">
+                  Durée estimée (h)
+                </Label>
                 <Input
                   id="dureeEstimee"
                   type="number"
@@ -474,24 +518,41 @@ const InterventionsPage: React.FC = () => {
                   step="0.5"
                   placeholder="4"
                   {...register('dureeEstimee')}
+                  className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
                 />
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="equipementId">ID Équipement *</Label>
+              <Label className="text-sm font-medium text-slate-700" htmlFor="equipementId">
+                ID Équipement *
+              </Label>
               <Input
                 id="equipementId"
                 placeholder="UUID de l'équipement"
                 {...register('equipementId')}
+                className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
               />
-              {errors.equipementId && <p className="text-xs text-red-600">{errors.equipementId.message}</p>}
+              {errors.equipementId && (
+                <p className="text-xs text-red-500 font-medium">{errors.equipementId.message}</p>
+              )}
             </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>
+            <DialogFooter className="gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsCreateOpen(false)}
+                className="border-slate-200 hover:bg-slate-50 rounded-lg"
+              >
                 Annuler
               </Button>
-              <Button type="submit" disabled={createMutation.isPending}>
-                {createMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              <Button
+                type="submit"
+                disabled={createMutation.isPending}
+                className="bg-[#00843D] hover:bg-[#006B31] text-white rounded-lg"
+              >
+                {createMutation.isPending && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                )}
                 Créer l'intervention
               </Button>
             </DialogFooter>
@@ -499,53 +560,82 @@ const InterventionsPage: React.FC = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Modal d'édition */}
+      {/* ── Modal d'édition ── */}
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg rounded-xl">
           <DialogHeader>
-            <DialogTitle>Modifier l'intervention</DialogTitle>
-            <DialogDescription>Mise à jour des informations de l'intervention</DialogDescription>
+            <DialogTitle className="text-slate-900">Modifier l'intervention</DialogTitle>
+            <DialogDescription className="text-slate-500">
+              Mise à jour des informations de l'intervention
+            </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit(onEditSubmit)} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="edit-titre">Titre *</Label>
-              <Input id="edit-titre" {...register('titre')} />
-              {errors.titre && <p className="text-xs text-red-600">{errors.titre.message}</p>}
+              <Label className="text-sm font-medium text-slate-700" htmlFor="edit-titre">
+                Titre *
+              </Label>
+              <Input
+                id="edit-titre"
+                {...register('titre')}
+                className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
+              />
+              {errors.titre && (
+                <p className="text-xs text-red-500 font-medium">{errors.titre.message}</p>
+              )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="edit-description">Description *</Label>
+              <Label className="text-sm font-medium text-slate-700" htmlFor="edit-description">
+                Description *
+              </Label>
               <textarea
                 id="edit-description"
-                className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex min-h-[80px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00843D]/20 focus:border-[#00843D]"
                 {...register('description')}
               />
-              {errors.description && <p className="text-xs text-red-600">{errors.description.message}</p>}
+              {errors.description && (
+                <p className="text-xs text-red-500 font-medium">{errors.description.message}</p>
+              )}
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>Priorité</Label>
+                <Label className="text-sm font-medium text-slate-700">Priorité</Label>
                 <Select
                   value={watch('priorite')}
                   onValueChange={(v) => setValue('priorite', v as PrioriteIntervention)}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="border-slate-200">
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     {Object.entries(PrioriteInterventionLabels).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="edit-duree">Durée estimée (h)</Label>
-                <Input id="edit-duree" type="number" min="0" step="0.5" {...register('dureeEstimee')} />
+                <Label className="text-sm font-medium text-slate-700" htmlFor="edit-duree">
+                  Durée estimée (h)
+                </Label>
+                <Input
+                  id="edit-duree"
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  {...register('dureeEstimee')}
+                  className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
+                />
               </div>
             </div>
 
             {/* Changement de statut */}
             {selectedIntervention && (
-              <div className="rounded-lg bg-gray-50 p-3 space-y-2">
-                <Label className="text-xs text-gray-500">Changer le statut</Label>
+              <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Changer le statut
+                </Label>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(StatutInterventionLabels).map(([value, label]) => (
                     <button
@@ -558,10 +648,10 @@ const InterventionsPage: React.FC = () => {
                         })
                       }
                       className={cn(
-                        'rounded-full border px-3 py-1 text-xs font-medium transition-all',
+                        'rounded-full border px-3 py-1 text-xs font-semibold transition-all',
                         selectedIntervention.statut === value
                           ? getStatutInterventionClasses(value as StatutIntervention)
-                          : 'border-gray-200 text-gray-500 hover:border-gray-400',
+                          : 'border-slate-200 text-slate-500 hover:border-slate-400 hover:text-slate-700',
                       )}
                     >
                       {label}
@@ -571,12 +661,23 @@ const InterventionsPage: React.FC = () => {
               </div>
             )}
 
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)}>
+            <DialogFooter className="gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsEditOpen(false)}
+                className="border-slate-200 hover:bg-slate-50 rounded-lg"
+              >
                 Annuler
               </Button>
-              <Button type="submit" disabled={updateMutation.isPending}>
-                {updateMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              <Button
+                type="submit"
+                disabled={updateMutation.isPending}
+                className="bg-[#00843D] hover:bg-[#006B31] text-white rounded-lg"
+              >
+                {updateMutation.isPending && (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                )}
                 Enregistrer
               </Button>
             </DialogFooter>
@@ -584,45 +685,73 @@ const InterventionsPage: React.FC = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Modal de détail */}
+      {/* ── Modal de détail ── */}
       <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg rounded-xl">
           <DialogHeader>
-            <DialogTitle>Détails de l'intervention</DialogTitle>
+            <DialogTitle className="text-slate-900">Détails de l'intervention</DialogTitle>
           </DialogHeader>
           {selectedIntervention && (
             <div className="space-y-4">
               <div>
-                <p className="text-xs font-medium text-gray-500">Titre</p>
-                <p className="font-medium">{selectedIntervention.titre}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  Titre
+                </p>
+                <p className="font-semibold text-slate-900">{selectedIntervention.titre}</p>
               </div>
               <div>
-                <p className="text-xs font-medium text-gray-500">Description</p>
-                <p className="text-sm">{selectedIntervention.description}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  Description
+                </p>
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  {selectedIntervention.description}
+                </p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Statut</p>
-                  <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold mt-1', getStatutInterventionClasses(selectedIntervention.statut))}>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                    Statut
+                  </p>
+                  <span
+                    className={cn(
+                      'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold',
+                      getStatutInterventionClasses(selectedIntervention.statut),
+                    )}
+                  >
                     {StatutInterventionLabels[selectedIntervention.statut]}
                   </span>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Priorité</p>
-                  <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold mt-1', getPrioriteClasses(selectedIntervention.priorite))}>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                    Priorité
+                  </p>
+                  <span
+                    className={cn(
+                      'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold',
+                      getPrioriteClasses(selectedIntervention.priorite),
+                    )}
+                  >
                     {PrioriteInterventionLabels[selectedIntervention.priorite]}
                   </span>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Équipement</p>
-                  <p className="text-sm font-medium">{selectedIntervention.equipement.nom}</p>
-                  <p className="text-xs text-gray-400">{selectedIntervention.equipement.reference}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                    Équipement
+                  </p>
+                  <p className="text-sm font-semibold text-slate-800">
+                    {selectedIntervention.equipement.nom}
+                  </p>
+                  <p className="text-xs text-slate-400 font-medium">
+                    {selectedIntervention.equipement.reference}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Technicien</p>
-                  <p className="text-sm">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                    Technicien
+                  </p>
+                  <p className="text-sm text-slate-700 font-medium">
                     {selectedIntervention.technicien
                       ? `${selectedIntervention.technicien.prenom} ${selectedIntervention.technicien.nom}`
                       : 'Non assigné'}
@@ -631,18 +760,30 @@ const InterventionsPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Date de début</p>
-                  <p className="text-sm">{formatDateTime(selectedIntervention.dateDebut)}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                    Date de début
+                  </p>
+                  <p className="text-sm text-slate-700 font-medium">
+                    {formatDateTime(selectedIntervention.dateDebut)}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Durée estimée</p>
-                  <p className="text-sm">{formatDuree(selectedIntervention.dureeEstimee)}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                    Durée estimée
+                  </p>
+                  <p className="text-sm text-slate-700 font-medium">
+                    {formatDuree(selectedIntervention.dureeEstimee)}
+                  </p>
                 </div>
               </div>
               {selectedIntervention.rapport && (
                 <div>
-                  <p className="text-xs font-medium text-gray-500">Rapport</p>
-                  <p className="text-sm bg-gray-50 rounded p-3 mt-1">{selectedIntervention.rapport}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                    Rapport
+                  </p>
+                  <p className="text-sm text-slate-700 bg-slate-50 rounded-lg border border-slate-200 p-3 mt-1 leading-relaxed">
+                    {selectedIntervention.rapport}
+                  </p>
                 </div>
               )}
             </div>
@@ -650,27 +791,36 @@ const InterventionsPage: React.FC = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Modal de confirmation de suppression */}
+      {/* ── Modal de confirmation de suppression ── */}
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-sm rounded-xl">
           <DialogHeader>
-            <DialogTitle>Confirmer la suppression</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-slate-900">Confirmer la suppression</DialogTitle>
+            <DialogDescription className="text-slate-500">
               Êtes-vous sûr de vouloir supprimer l'intervention{' '}
-              <span className="font-medium">"{selectedIntervention?.titre}"</span> ?
-              Cette action est irréversible.
+              <span className="font-semibold text-slate-700">
+                "{selectedIntervention?.titre}"
+              </span>{' '}
+              ? Cette action est irréversible.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setIsDeleteOpen(false)}
+              className="border-slate-200 hover:bg-slate-50 rounded-lg"
+            >
               Annuler
             </Button>
             <Button
               variant="destructive"
               onClick={handleConfirmDelete}
               disabled={deleteMutation.isPending}
+              className="rounded-lg"
             >
-              {deleteMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {deleteMutation.isPending && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
               Supprimer
             </Button>
           </DialogFooter>

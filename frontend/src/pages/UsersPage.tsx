@@ -359,63 +359,68 @@ const UsersPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
+      {/* ── En-tête ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl gradient-ocp flex items-center justify-center shadow-sm">
             <Users className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Utilisateurs</h1>
-            <p className="text-sm text-gray-500">{utilisateurs.length} utilisateur{utilisateurs.length > 1 ? 's' : ''} enregistré{utilisateurs.length > 1 ? 's' : ''}</p>
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Utilisateurs</h1>
+            <p className="text-sm text-slate-500 font-medium">
+              {utilisateurs.length} utilisateur{utilisateurs.length > 1 ? 's' : ''} enregistré{utilisateurs.length > 1 ? 's' : ''}
+            </p>
           </div>
         </div>
 
-        <Button onClick={() => setDialogCreer(true)} className="flex items-center gap-2 self-start sm:self-auto">
+        <Button
+          onClick={() => setDialogCreer(true)}
+          className="flex items-center gap-2 self-start sm:self-auto bg-[#00843D] hover:bg-[#006B31] text-white font-medium shadow-sm rounded-lg px-4"
+        >
           <Plus className="w-4 h-4" />
           Nouvel utilisateur
         </Button>
       </div>
 
-      {/* Bannière mode démo */}
+      {/* ── Bannière mode démo ── */}
       {isDemoMode && (
-        <div className="flex items-center gap-3 p-3 bg-orange-50 border border-orange-200 rounded-xl text-orange-700 text-sm">
+        <div className="flex items-center gap-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-700 text-sm font-medium">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           <span><strong>Mode démo</strong> — les opérations de modification ne sont pas disponibles sans backend.</span>
         </div>
       )}
 
-      {/* Barre de recherche */}
+      {/* ── Barre de recherche ── */}
       <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
         <Input
           placeholder="Rechercher un utilisateur…"
-          className="pl-9"
+          className="pl-9 border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
           value={rechercheTexte}
           onChange={(e) => setRechercheTexte(e.target.value)}
         />
       </div>
 
-      {/* Erreur */}
+      {/* ── Erreur ── */}
       {error && (
-        <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+        <div className="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           Erreur lors du chargement des utilisateurs.
         </div>
       )}
 
-      {/* Tableau des utilisateurs */}
-      <div className="rounded-xl border border-gray-200 bg-white overflow-hidden">
+      {/* ── Tableau des utilisateurs ── */}
+      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-card">
         <Table>
           <TableHeader>
-            <TableRow className="bg-gray-50">
-              <TableHead>Utilisateur</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Rôle</TableHead>
-              <TableHead>Téléphone</TableHead>
-              <TableHead>Statut</TableHead>
-              <TableHead>Depuis le</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+            <TableRow className="bg-slate-50 border-b border-slate-100">
+              <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500">Utilisateur</TableHead>
+              <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500">Email</TableHead>
+              <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500">Rôle</TableHead>
+              <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500">Téléphone</TableHead>
+              <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500">Statut</TableHead>
+              <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500">Depuis le</TableHead>
+              <TableHead className="text-xs font-semibold uppercase tracking-wider text-slate-500 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -424,7 +429,7 @@ const UsersPage: React.FC = () => {
                   <TableRow key={i}>
                     {Array.from({ length: 7 }).map((__, j) => (
                       <TableCell key={j}>
-                        <div className="h-4 bg-gray-100 rounded animate-pulse" />
+                        <div className="h-4 bg-slate-100 rounded-lg animate-pulse" />
                       </TableCell>
                     ))}
                   </TableRow>
@@ -432,20 +437,20 @@ const UsersPage: React.FC = () => {
               : utilisateursFiltres.map((utilisateur) => {
                   const role = utilisateur.role as Role;
                   return (
-                    <TableRow key={utilisateur.id} className="hover:bg-gray-50/50">
+                    <TableRow key={utilisateur.id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
                       {/* Avatar + Nom */}
-                      <TableCell>
+                      <TableCell className="py-3.5">
                         <div className="flex items-center gap-3">
                           <div
                             className={cn(
-                              'w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0',
+                              'w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 ring-2 ring-white shadow-sm',
                               roleAvatarBg[role],
                             )}
                           >
                             {getInitiales(utilisateur.prenom, utilisateur.nom)}
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-gray-900">
+                            <p className="text-sm font-semibold text-slate-900">
                               {utilisateur.prenom} {utilisateur.nom}
                             </p>
                           </div>
@@ -453,28 +458,28 @@ const UsersPage: React.FC = () => {
                       </TableCell>
 
                       {/* Email */}
-                      <TableCell className="text-sm text-gray-600">{utilisateur.email}</TableCell>
+                      <TableCell className="text-sm text-slate-600 font-medium py-3.5">{utilisateur.email}</TableCell>
 
                       {/* Rôle */}
-                      <TableCell>
-                        <Badge className={cn('border text-xs', roleBadgeClasses[role])}>
+                      <TableCell className="py-3.5">
+                        <Badge className={cn('border text-xs font-semibold', roleBadgeClasses[role])}>
                           {RoleLabels[role]}
                         </Badge>
                       </TableCell>
 
                       {/* Téléphone */}
-                      <TableCell className="text-sm text-gray-600">
-                        {utilisateur.telephone ?? '—'}
+                      <TableCell className="text-sm text-slate-600 py-3.5">
+                        {utilisateur.telephone ?? <span className="text-slate-400">—</span>}
                       </TableCell>
 
                       {/* Statut */}
-                      <TableCell>
+                      <TableCell className="py-3.5">
                         <Badge
                           className={cn(
-                            'text-xs border',
+                            'text-xs border font-semibold',
                             utilisateur.actif
                               ? 'bg-green-100 text-green-800 border-green-300'
-                              : 'bg-gray-100 text-gray-600 border-gray-300',
+                              : 'bg-slate-100 text-slate-600 border-slate-300',
                           )}
                         >
                           {utilisateur.actif ? 'Actif' : 'Inactif'}
@@ -482,18 +487,18 @@ const UsersPage: React.FC = () => {
                       </TableCell>
 
                       {/* Date création */}
-                      <TableCell className="text-sm text-gray-500">
+                      <TableCell className="text-sm text-slate-500 py-3.5">
                         {formatDate(utilisateur.createdAt)}
                       </TableCell>
 
                       {/* Actions */}
-                      <TableCell className="text-right">
+                      <TableCell className="text-right py-3.5">
                         <div className="flex items-center justify-end gap-1">
                           {/* Modifier */}
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-8 w-8 p-0 text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                            className="h-8 w-8 p-0 rounded-lg hover:bg-blue-50 hover:text-blue-600 text-slate-500"
                             onClick={() => setDialogModifier(utilisateur)}
                             title="Modifier l'utilisateur"
                           >
@@ -505,10 +510,10 @@ const UsersPage: React.FC = () => {
                             variant="ghost"
                             size="sm"
                             className={cn(
-                              'h-8 w-8 p-0',
+                              'h-8 w-8 p-0 rounded-lg',
                               utilisateur.actif
-                                ? 'text-orange-600 hover:text-orange-800 hover:bg-orange-50'
-                                : 'text-green-600 hover:text-green-800 hover:bg-green-50',
+                                ? 'text-orange-500 hover:text-orange-700 hover:bg-orange-50'
+                                : 'text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50',
                             )}
                             onClick={() =>
                               toggleActifMutation.mutate({
@@ -529,7 +534,7 @@ const UsersPage: React.FC = () => {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-8 w-8 p-0 text-red-600 hover:text-red-800 hover:bg-red-50"
+                            className="h-8 w-8 p-0 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50"
                             onClick={() => setDialogSupprimer(utilisateur)}
                             title="Supprimer l'utilisateur"
                           >
@@ -543,7 +548,7 @@ const UsersPage: React.FC = () => {
 
             {!isLoading && utilisateursFiltres.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-12 text-gray-400 text-sm">
+                <TableCell colSpan={7} className="text-center py-12 text-slate-400 text-sm font-medium">
                   Aucun utilisateur trouvé
                 </TableCell>
               </TableRow>
@@ -554,13 +559,13 @@ const UsersPage: React.FC = () => {
 
       {/* Dialog — Créer un utilisateur */}
       <Dialog open={dialogCreer} onOpenChange={setDialogCreer}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md rounded-xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Plus className="w-5 h-5 text-indigo-600" />
+            <DialogTitle className="flex items-center gap-2 text-slate-900">
+              <Plus className="w-5 h-5 text-[#00843D]" />
               Nouvel utilisateur
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-slate-500">
               Remplissez les informations pour créer un nouveau compte utilisateur.
             </DialogDescription>
           </DialogHeader>
@@ -573,13 +578,13 @@ const UsersPage: React.FC = () => {
 
       {/* Dialog — Modifier un utilisateur */}
       <Dialog open={!!dialogModifier} onOpenChange={() => setDialogModifier(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md rounded-xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Edit className="w-5 h-5 text-blue-600" />
+            <DialogTitle className="flex items-center gap-2 text-slate-900">
+              <Edit className="w-5 h-5 text-blue-500" />
               Modifier l'utilisateur
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-slate-500">
               Modifiez les informations de {dialogModifier?.prenom} {dialogModifier?.nom}.
             </DialogDescription>
           </DialogHeader>

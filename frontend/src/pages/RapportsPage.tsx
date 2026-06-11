@@ -87,23 +87,23 @@ const BoutonExport: React.FC<BoutonExportProps> = ({
       onClick={handleClic}
       className={`
         flex items-center gap-4 p-4 rounded-xl border bg-white
-        transition-all text-left w-full
+        transition-all text-left w-full shadow-card hover:shadow-card-hover
         disabled:opacity-60 disabled:cursor-not-allowed
         ${classesCouleur}
       `}
     >
-      <div className="w-12 h-12 rounded-xl bg-white border border-current/20 flex items-center justify-center flex-shrink-0 shadow-sm">
+      <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center flex-shrink-0 shadow-card">
         {enChargement ? (
-          <Loader2 className="w-6 h-6 animate-spin" />
+          <Loader2 className="w-5 h-5 animate-spin text-[#00843D]" />
         ) : (
           icone
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-gray-900 text-sm">{label}</p>
-        <p className="text-xs text-gray-500 mt-0.5">{description}</p>
+        <p className="font-semibold text-slate-900 text-sm">{label}</p>
+        <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{description}</p>
       </div>
-      <Download className="w-4 h-4 flex-shrink-0 text-gray-400" />
+      <Download className="w-4 h-4 flex-shrink-0 text-slate-400" />
     </button>
   );
 };
@@ -170,22 +170,22 @@ const RapportsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
+      {/* ── En-tête ── */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-purple-600 flex items-center justify-center">
+        <div className="w-10 h-10 rounded-xl gradient-ocp flex items-center justify-center shadow-sm">
           <BarChart3 className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Rapports & Exports</h1>
-          <p className="text-sm text-gray-500">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Rapports & Exports</h1>
+          <p className="text-sm text-slate-500 font-medium">
             Générez et téléchargez les rapports au format PDF ou Excel
           </p>
         </div>
       </div>
 
-      {/* Bannière mode démo */}
+      {/* ── Bannière mode démo ── */}
       {isDemoMode && (
-        <div className="flex items-center gap-3 p-3 bg-orange-50 border border-orange-200 rounded-xl text-orange-700 text-sm">
+        <div className="flex items-center gap-3 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-700 text-sm font-medium">
           <AlertTriangle className="w-5 h-5 flex-shrink-0" />
           <span>
             <strong>Mode démo actif</strong> — les exports nécessitent le backend Spring Boot.

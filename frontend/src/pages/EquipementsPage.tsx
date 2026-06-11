@@ -101,16 +101,17 @@ const EquipementCard: React.FC<EquipementCardProps> = ({
   const headerColors: Record<StatutEquipement, string> = {
     [StatutEquipement.ACTIF]: 'bg-green-50 border-green-200',
     [StatutEquipement.EN_PANNE]: 'bg-red-50 border-red-200',
-    [StatutEquipement.MAINTENANCE]: 'bg-yellow-50 border-yellow-200',
+    [StatutEquipement.MAINTENANCE]: 'bg-amber-50 border-amber-200',
   };
 
   return (
-    <Card className="transition-all hover:shadow-md">
-      <CardHeader className={cn('rounded-t-lg pb-3 border-b', headerColors[equipement.statut])}>
+    <div className="rounded-xl border border-slate-200 bg-white shadow-card hover:shadow-card-hover transition-all duration-200 hover:-translate-y-0.5 overflow-hidden">
+      {/* En-tête coloré selon le statut */}
+      <div className={cn('px-4 py-3 border-b', headerColors[equipement.statut])}>
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-gray-900 truncate">{equipement.nom}</h3>
-            <p className="text-xs text-gray-500 font-mono mt-0.5">{equipement.reference}</p>
+            <h3 className="font-semibold text-slate-900 truncate text-sm">{equipement.nom}</h3>
+            <p className="text-xs text-slate-500 font-mono mt-0.5 font-medium">{equipement.reference}</p>
           </div>
           <span
             className={cn(
@@ -121,19 +122,21 @@ const EquipementCard: React.FC<EquipementCardProps> = ({
             {StatutEquipementLabels[equipement.statut]}
           </span>
         </div>
-      </CardHeader>
-      <CardContent className="p-4 space-y-2">
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <Tag className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-          <span>{equipement.categorie}</span>
+      </div>
+
+      {/* Corps de la carte */}
+      <div className="p-4 space-y-2">
+        <div className="flex items-center gap-2 text-sm text-slate-600">
+          <Tag className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+          <span className="font-medium">{equipement.categorie}</span>
         </div>
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <MapPin className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+        <div className="flex items-center gap-2 text-sm text-slate-600">
+          <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
           <span className="truncate">{equipement.localisation}</span>
         </div>
         {equipement.marque && (
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <Factory className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+          <div className="flex items-center gap-2 text-sm text-slate-600">
+            <Factory className="h-3.5 w-3.5 text-slate-400 shrink-0" />
             <span>
               {equipement.marque}
               {equipement.modele && ` — ${equipement.modele}`}
@@ -141,18 +144,18 @@ const EquipementCard: React.FC<EquipementCardProps> = ({
           </div>
         )}
         {equipement.dateInstallation && (
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <Calendar className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+          <div className="flex items-center gap-2 text-sm text-slate-600">
+            <Calendar className="h-3.5 w-3.5 text-slate-400 shrink-0" />
             <span>Installé le {formatDate(equipement.dateInstallation)}</span>
           </div>
         )}
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-1 pt-2 border-t">
+        <div className="flex items-center justify-end gap-1 pt-2 border-t border-slate-100">
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 gap-1.5 text-xs"
+            className="h-8 gap-1.5 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700 rounded-lg"
             onClick={() => onQrCode(equipement)}
           >
             <QrCode className="h-3.5 w-3.5" />
@@ -161,7 +164,7 @@ const EquipementCard: React.FC<EquipementCardProps> = ({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8"
+            className="h-8 rounded-lg text-slate-500 hover:bg-blue-50 hover:text-blue-600"
             onClick={() => onEdit(equipement)}
           >
             <Edit className="h-3.5 w-3.5" />
@@ -169,14 +172,14 @@ const EquipementCard: React.FC<EquipementCardProps> = ({
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 text-red-500 hover:text-red-700 hover:bg-red-50"
+            className="h-8 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
             onClick={() => onDelete(equipement)}
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };
 
@@ -265,6 +268,7 @@ const EquipementsPage: React.FC = () => {
   const currentPage = filters.page ?? 0;
 
   // Formulaire partagé création/édition
+  // Formulaire partagé création/édition — avec le design system OCP
   const EquipementForm = ({ onSubmit, isSubmitting }: {
     onSubmit: (data: EquipementFormData) => void;
     isSubmitting: boolean;
@@ -272,24 +276,26 @@ const EquipementsPage: React.FC = () => {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <Label htmlFor="nom">Nom *</Label>
-          <Input id="nom" placeholder="Pompe centrifuge PC-01" {...register('nom')} />
-          {errors.nom && <p className="text-xs text-red-600">{errors.nom.message}</p>}
+          <Label className="text-sm font-medium text-slate-700" htmlFor="nom">Nom *</Label>
+          <Input id="nom" placeholder="Pompe centrifuge PC-01" {...register('nom')}
+            className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15" />
+          {errors.nom && <p className="text-xs text-red-500 font-medium">{errors.nom.message}</p>}
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="reference">Référence *</Label>
-          <Input id="reference" placeholder="PC-01" {...register('reference')} />
-          {errors.reference && <p className="text-xs text-red-600">{errors.reference.message}</p>}
+          <Label className="text-sm font-medium text-slate-700" htmlFor="reference">Référence *</Label>
+          <Input id="reference" placeholder="PC-01" {...register('reference')}
+            className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15" />
+          {errors.reference && <p className="text-xs text-red-500 font-medium">{errors.reference.message}</p>}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <Label>Catégorie *</Label>
+          <Label className="text-sm font-medium text-slate-700">Catégorie *</Label>
           <Select
             value={watch('categorie')}
             onValueChange={(v) => setValue('categorie', v)}
           >
-            <SelectTrigger>
+            <SelectTrigger className="border-slate-200">
               <SelectValue placeholder="Sélectionner..." />
             </SelectTrigger>
             <SelectContent>
@@ -298,15 +304,15 @@ const EquipementsPage: React.FC = () => {
               ))}
             </SelectContent>
           </Select>
-          {errors.categorie && <p className="text-xs text-red-600">{errors.categorie.message}</p>}
+          {errors.categorie && <p className="text-xs text-red-500 font-medium">{errors.categorie.message}</p>}
         </div>
         <div className="space-y-1.5">
-          <Label>Statut *</Label>
+          <Label className="text-sm font-medium text-slate-700">Statut *</Label>
           <Select
             value={watch('statut')}
             onValueChange={(v) => setValue('statut', v as StatutEquipement)}
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger className="border-slate-200"><SelectValue /></SelectTrigger>
             <SelectContent>
               {Object.entries(StatutEquipementLabels).map(([value, label]) => (
                 <SelectItem key={value} value={value}>{label}</SelectItem>
@@ -316,29 +322,35 @@ const EquipementsPage: React.FC = () => {
         </div>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="localisation">Localisation *</Label>
-        <Input id="localisation" placeholder="Zone de traitement - Niveau 2" {...register('localisation')} />
-        {errors.localisation && <p className="text-xs text-red-600">{errors.localisation.message}</p>}
+        <Label className="text-sm font-medium text-slate-700" htmlFor="localisation">Localisation *</Label>
+        <Input id="localisation" placeholder="Zone de traitement - Niveau 2" {...register('localisation')}
+          className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15" />
+        {errors.localisation && <p className="text-xs text-red-500 font-medium">{errors.localisation.message}</p>}
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <Label htmlFor="marque">Marque</Label>
-          <Input id="marque" placeholder="Grundfos, Wilo..." {...register('marque')} />
+          <Label className="text-sm font-medium text-slate-700" htmlFor="marque">Marque</Label>
+          <Input id="marque" placeholder="Grundfos, Wilo..." {...register('marque')}
+            className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15" />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="modele">Modèle</Label>
-          <Input id="modele" placeholder="CM5-6" {...register('modele')} />
+          <Label className="text-sm font-medium text-slate-700" htmlFor="modele">Modèle</Label>
+          <Input id="modele" placeholder="CM5-6" {...register('modele')}
+            className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15" />
         </div>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="dateInstallation">Date d'installation</Label>
-        <Input id="dateInstallation" type="date" {...register('dateInstallation')} />
+        <Label className="text-sm font-medium text-slate-700" htmlFor="dateInstallation">Date d'installation</Label>
+        <Input id="dateInstallation" type="date" {...register('dateInstallation')}
+          className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15" />
       </div>
-      <DialogFooter>
-        <Button type="button" variant="outline" onClick={() => { setIsCreateOpen(false); setIsEditOpen(false); }}>
+      <DialogFooter className="gap-2">
+        <Button type="button" variant="outline" onClick={() => { setIsCreateOpen(false); setIsEditOpen(false); }}
+          className="border-slate-200 hover:bg-slate-50 rounded-lg">
           Annuler
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting}
+          className="bg-[#00843D] hover:bg-[#006B31] text-white rounded-lg">
           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Enregistrer
         </Button>
@@ -348,47 +360,48 @@ const EquipementsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
+      {/* ── En-tête ── */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Équipements</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Équipements</h1>
+          <p className="text-sm text-slate-500 mt-1 font-medium">
             Inventaire et suivi des équipements de la laverie
           </p>
         </div>
-        <Button onClick={handleOpenCreate} className="gap-2">
+        <Button
+          onClick={handleOpenCreate}
+          className="gap-2 bg-[#00843D] hover:bg-[#006B31] text-white font-medium shadow-sm rounded-lg px-4"
+        >
           <Plus className="h-4 w-4" />
           Nouvel équipement
         </Button>
       </div>
 
-      {/* Statistiques rapides */}
+      {/* ── Statistiques rapides ── */}
       {pageData && (
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: 'Total', value: pageData.totalElements, color: 'text-gray-900' },
-            { label: 'Actifs', value: equipements.filter(e => e.statut === StatutEquipement.ACTIF).length, color: 'text-green-600' },
-            { label: 'En panne', value: equipements.filter(e => e.statut === StatutEquipement.EN_PANNE).length, color: 'text-red-600' },
+            { label: 'Total équipements', value: pageData.totalElements, colorVal: 'text-slate-900', colorBg: 'bg-slate-50', colorBorder: 'border-slate-200' },
+            { label: 'Actifs', value: equipements.filter(e => e.statut === StatutEquipement.ACTIF).length, colorVal: 'text-green-700', colorBg: 'bg-green-50', colorBorder: 'border-green-200' },
+            { label: 'En panne', value: equipements.filter(e => e.statut === StatutEquipement.EN_PANNE).length, colorVal: 'text-red-600', colorBg: 'bg-red-50', colorBorder: 'border-red-200' },
           ].map((stat) => (
-            <Card key={stat.label}>
-              <CardContent className="p-4 text-center">
-                <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
-                <p className="text-xs text-gray-500 mt-1">{stat.label}</p>
-              </CardContent>
-            </Card>
+            <div key={stat.label} className={`rounded-xl border ${stat.colorBorder} ${stat.colorBg} p-4 text-center shadow-card`}>
+              <p className={`text-2xl font-bold ${stat.colorVal}`}>{stat.value}</p>
+              <p className="text-xs text-slate-500 mt-1 font-medium uppercase tracking-wider">{stat.label}</p>
+            </div>
           ))}
         </div>
       )}
 
-      {/* Filtres */}
+      {/* ── Filtres ── */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
             placeholder="Rechercher un équipement..."
             value={searchInput}
             onChange={(e) => handleSearch(e.target.value)}
-            className="pl-9"
+            className="pl-9 border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
           />
         </div>
         <Select
@@ -401,8 +414,8 @@ const EquipementsPage: React.FC = () => {
             }))
           }
         >
-          <SelectTrigger className="w-full sm:w-44">
-            <Filter className="mr-2 h-4 w-4 text-gray-400" />
+          <SelectTrigger className="w-full sm:w-44 border-slate-200">
+            <Filter className="mr-2 h-3.5 w-3.5 text-slate-400" />
             <SelectValue placeholder="Statut" />
           </SelectTrigger>
           <SelectContent>
@@ -418,7 +431,7 @@ const EquipementsPage: React.FC = () => {
             setFilters((prev) => ({ ...prev, categorie: value === 'all' ? undefined : value, page: 0 }))
           }
         >
-          <SelectTrigger className="w-full sm:w-48">
+          <SelectTrigger className="w-full sm:w-48 border-slate-200">
             <SelectValue placeholder="Catégorie" />
           </SelectTrigger>
           <SelectContent>
@@ -430,15 +443,16 @@ const EquipementsPage: React.FC = () => {
         </Select>
       </div>
 
-      {/* Grille des équipements */}
+      {/* ── Grille des équipements ── */}
       {isLoading ? (
         <div className="flex items-center justify-center h-48">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#00843D]" />
         </div>
       ) : equipements.length === 0 ? (
-        <div className="flex flex-col items-center justify-center h-48 text-center rounded-lg border border-dashed">
-          <Factory className="h-12 w-12 text-gray-300 mb-3" />
-          <p className="text-gray-500 font-medium">Aucun équipement trouvé</p>
+        <div className="flex flex-col items-center justify-center h-48 text-center rounded-xl border border-dashed border-slate-200 bg-white">
+          <Factory className="h-12 w-12 text-slate-200 mb-3" />
+          <p className="text-slate-600 font-semibold">Aucun équipement trouvé</p>
+          <p className="text-sm text-slate-400 mt-1">Ajoutez votre premier équipement</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -454,7 +468,7 @@ const EquipementsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Pagination */}
+      {/* ── Pagination ── */}
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">
           <Button
@@ -462,10 +476,11 @@ const EquipementsPage: React.FC = () => {
             size="sm"
             onClick={() => setFilters((prev) => ({ ...prev, page: currentPage - 1 }))}
             disabled={currentPage === 0}
+            className="border-slate-200 hover:bg-slate-50 rounded-lg"
           >
             Précédent
           </Button>
-          <span className="text-sm text-muted-foreground">
+          <span className="text-sm text-slate-500 font-medium px-2">
             {currentPage + 1} / {totalPages}
           </span>
           <Button
@@ -473,39 +488,40 @@ const EquipementsPage: React.FC = () => {
             size="sm"
             onClick={() => setFilters((prev) => ({ ...prev, page: currentPage + 1 }))}
             disabled={currentPage >= totalPages - 1}
+            className="border-slate-200 hover:bg-slate-50 rounded-lg"
           >
             Suivant
           </Button>
         </div>
       )}
 
-      {/* Modal de création */}
+      {/* ── Modal de création ── */}
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg rounded-xl">
           <DialogHeader>
-            <DialogTitle>Nouvel équipement</DialogTitle>
-            <DialogDescription>Ajouter un équipement à l'inventaire</DialogDescription>
+            <DialogTitle className="text-slate-900">Nouvel équipement</DialogTitle>
+            <DialogDescription className="text-slate-500">Ajouter un équipement à l'inventaire</DialogDescription>
           </DialogHeader>
           <EquipementForm onSubmit={onCreateSubmit} isSubmitting={createMutation.isPending} />
         </DialogContent>
       </Dialog>
 
-      {/* Modal d'édition */}
+      {/* ── Modal d'édition ── */}
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg rounded-xl">
           <DialogHeader>
-            <DialogTitle>Modifier l'équipement</DialogTitle>
-            <DialogDescription>{selectedEquipement?.reference} — {selectedEquipement?.nom}</DialogDescription>
+            <DialogTitle className="text-slate-900">Modifier l'équipement</DialogTitle>
+            <DialogDescription className="text-slate-500">{selectedEquipement?.reference} — {selectedEquipement?.nom}</DialogDescription>
           </DialogHeader>
           <EquipementForm onSubmit={onEditSubmit} isSubmitting={updateMutation.isPending} />
         </DialogContent>
       </Dialog>
 
-      {/* Modal QR Code */}
+      {/* ── Modal QR Code ── */}
       <Dialog open={isQrOpen} onOpenChange={setIsQrOpen}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-sm rounded-xl">
           <DialogHeader>
-            <DialogTitle>QR Code — {selectedEquipement?.reference}</DialogTitle>
+            <DialogTitle className="text-slate-900">QR Code — {selectedEquipement?.reference}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col items-center gap-4 py-4">
             {selectedEquipement && (
@@ -515,30 +531,34 @@ const EquipementsPage: React.FC = () => {
               />
             )}
             <div className="text-center">
-              <p className="font-medium">{selectedEquipement?.nom}</p>
-              <p className="text-sm text-gray-500">
+              <p className="font-semibold text-slate-900">{selectedEquipement?.nom}</p>
+              <p className="text-sm text-slate-500 mt-1 font-mono">
                 {selectedEquipement?.qrCode ?? `OCP-GMAO-${selectedEquipement?.reference}`}
               </p>
-              <Badge variant="secondary" className="mt-2">{selectedEquipement?.categorie}</Badge>
+              <Badge variant="secondary" className="mt-2 bg-[#E8F5EE] text-[#00843D] border-[#00843D]/20">
+                {selectedEquipement?.categorie}
+              </Badge>
             </div>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* Modal de confirmation de suppression */}
+      {/* ── Modal de confirmation de suppression ── */}
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-sm rounded-xl">
           <DialogHeader>
-            <DialogTitle>Confirmer la suppression</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-slate-900">Confirmer la suppression</DialogTitle>
+            <DialogDescription className="text-slate-500">
               Supprimer l'équipement{' '}
-              <span className="font-medium">"{selectedEquipement?.nom}"</span> ({selectedEquipement?.reference}) ?
-              Cette action est irréversible.
+              <span className="font-semibold text-slate-700">"{selectedEquipement?.nom}"</span>{' '}
+              ({selectedEquipement?.reference}) ? Cette action est irréversible.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>Annuler</Button>
-            <Button variant="destructive" onClick={handleConfirmDelete} disabled={deleteMutation.isPending}>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setIsDeleteOpen(false)} className="border-slate-200 hover:bg-slate-50 rounded-lg">
+              Annuler
+            </Button>
+            <Button variant="destructive" onClick={handleConfirmDelete} disabled={deleteMutation.isPending} className="rounded-lg">
               {deleteMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Supprimer
             </Button>

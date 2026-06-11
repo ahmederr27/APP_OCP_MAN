@@ -191,65 +191,74 @@ const StockPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
+      {/* ── En-tête ── */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Stock & Pièces de rechange</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            Stock & Pièces de rechange
+          </h1>
+          <p className="text-sm text-slate-500 mt-1 font-medium">
             Gestion de l'inventaire et des mouvements de stock
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={handleExport} disabled={isExporting}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExport}
+            disabled={isExporting}
+            className="border-slate-200 hover:bg-slate-50 rounded-lg font-medium"
+          >
             {isExporting ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#00843D]" />
             ) : (
               <Download className="mr-2 h-4 w-4" />
             )}
             Export Excel
           </Button>
-          <Button onClick={handleOpenCreate} className="gap-2">
+          <Button
+            onClick={handleOpenCreate}
+            className="gap-2 bg-[#00843D] hover:bg-[#006B31] text-white font-medium shadow-sm rounded-lg px-4"
+          >
             <Plus className="h-4 w-4" />
             Nouvelle pièce
           </Button>
         </div>
       </div>
 
-      {/* Alertes de stock critique */}
+      {/* ── Alertes de stock critique ── */}
       {alertes.length > 0 && (
-        <Card className="border-red-200 bg-red-50">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-red-700 flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4" />
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <AlertTriangle className="h-4 w-4 text-red-600 flex-shrink-0" />
+            <p className="text-sm font-semibold text-red-700">
               {alertes.length} alerte{alertes.length > 1 ? 's' : ''} de stock critique
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
-              {alertes.slice(0, 6).map((alerte) => (
-                <Badge key={alerte.pieceId} variant="destructive" className="text-xs">
-                  {alerte.reference} — {alerte.quantiteStock}/{alerte.seuilMinimum} {alerte.designation}
-                </Badge>
-              ))}
-              {alertes.length > 6 && (
-                <Badge variant="outline" className="text-xs border-red-300 text-red-600">
-                  +{alertes.length - 6} autres
-                </Badge>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {alertes.slice(0, 6).map((alerte) => (
+              <Badge key={alerte.pieceId} variant="destructive" className="text-xs font-medium">
+                {alerte.reference} — {alerte.quantiteStock}/{alerte.seuilMinimum} {alerte.designation}
+              </Badge>
+            ))}
+            {alertes.length > 6 && (
+              <Badge variant="outline" className="text-xs border-red-300 text-red-600 font-semibold">
+                +{alertes.length - 6} autres
+              </Badge>
+            )}
+          </div>
+        </div>
       )}
 
-      {/* Filtres */}
+      {/* ── Filtres ── */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
             placeholder="Rechercher une pièce..."
             value={searchInput}
             onChange={(e) => handleSearch(e.target.value)}
-            className="pl-9"
+            className="pl-9 border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
           />
         </div>
         <Select
@@ -258,8 +267,8 @@ const StockPage: React.FC = () => {
             setFilters((prev) => ({ ...prev, categorie: value === 'all' ? undefined : value, page: 0 }))
           }
         >
-          <SelectTrigger className="w-full sm:w-44">
-            <Filter className="mr-2 h-4 w-4 text-gray-400" />
+          <SelectTrigger className="w-full sm:w-44 border-slate-200">
+            <Filter className="mr-2 h-3.5 w-3.5 text-slate-400" />
             <SelectValue placeholder="Catégorie" />
           </SelectTrigger>
           <SelectContent>
@@ -279,7 +288,7 @@ const StockPage: React.FC = () => {
             }))
           }
         >
-          <SelectTrigger className="w-full sm:w-44">
+          <SelectTrigger className="w-full sm:w-44 border-slate-200">
             <SelectValue placeholder="Stock" />
           </SelectTrigger>
           <SelectContent>
@@ -290,13 +299,13 @@ const StockPage: React.FC = () => {
         </Select>
       </div>
 
-      {/* Tableau du stock */}
+      {/* ── Tableau du stock ── */}
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center justify-between">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center justify-between">
             <span>Inventaire des pièces</span>
             {pageData && (
-              <span className="text-sm font-normal text-muted-foreground">
+              <span className="text-sm font-normal text-slate-500">
                 {pageData.totalElements} référence{pageData.totalElements > 1 ? 's' : ''}
               </span>
             )}
@@ -306,7 +315,7 @@ const StockPage: React.FC = () => {
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex items-center justify-center h-48">
-              <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              <Loader2 className="h-6 w-6 animate-spin text-[#00843D]" />
             </div>
           ) : pieces.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48">
