@@ -72,6 +72,7 @@ export interface CreateInterventionRequest {
   technicienId?: string;
   ingenieurId?: string;
   dateDebut?: string;
+  dateFin?: string;
   dureeEstimee?: number;
 }
 
@@ -101,6 +102,8 @@ export interface InterventionFilters {
   dateDebutFrom?: string;
   dateDebutTo?: string;
   search?: string;
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
   page?: number;
   size?: number;
 }

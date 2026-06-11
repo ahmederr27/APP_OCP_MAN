@@ -49,6 +49,8 @@ public class InterventionController {
             @RequestParam(required = false) PrioriteIntervention priorite,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) UUID technicienId,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir,
             @AuthenticationPrincipal User currentUser) {
 
         PageResponse<InterventionDto> result;
@@ -56,10 +58,10 @@ public class InterventionController {
         // Les techniciens ne voient que leurs propres interventions
         if (currentUser.getRole().name().equals("TECHNICIEN")) {
             result = interventionService.getInterventionsByTechnicien(
-                    currentUser.getId(), page, size);
+                    currentUser.getId(), page, size, sortBy, sortDir);
         } else {
             result = interventionService.getAllInterventions(
-                    page, size, statut, priorite, search, technicienId);
+                    page, size, statut, priorite, search, technicienId, sortBy, sortDir);
         }
 
         return ResponseEntity.ok(ApiResponse.success("Interventions récupérées", result));

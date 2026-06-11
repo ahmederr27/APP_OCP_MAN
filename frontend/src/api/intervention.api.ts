@@ -26,6 +26,8 @@ export const getInterventions = async (
   if (filters.search) params.append('search', filters.search);
   if (filters.dateDebutFrom) params.append('dateDebutFrom', filters.dateDebutFrom);
   if (filters.dateDebutTo) params.append('dateDebutTo', filters.dateDebutTo);
+  if (filters.sortBy) params.append('sortBy', filters.sortBy);
+  if (filters.sortDir) params.append('sortDir', filters.sortDir);
 
   const response = await axiosInstance.get<ApiResponse<PageResponse<Intervention>>>(
     `/interventions?${params.toString()}`,
@@ -112,7 +114,16 @@ export const getInterventionsCalendrier = async (
     title: i.titre ?? i.title ?? 'Intervention',
     // Fallback sur createdAt si dateDebut absent (interventions non encore planifiées)
     start: i.dateDebut ?? i.createdAt ?? i.start,
-    end:   i.dateFin   ?? i.end,
+    // Fallback : calculer la fin depuis dureeEstimee si dateFin absent
+    end: (() => {
+      if (i.dateFin) return i.dateFin;
+      if (i.dateDebut && i.dureeEstimee) {
+        const d = new Date(i.dateDebut);
+        d.setHours(d.getHours() + i.dureeEstimee);
+        return d.toISOString();
+      }
+      return i.end;
+    })(),
     color: COULEURS_STATUT[i.statut] ?? '#6B7280',
     extendedProps: {
       statut:     i.statut,

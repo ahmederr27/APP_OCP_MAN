@@ -83,7 +83,11 @@ const interventionSchema = z.object({
   technicienId: z.string().optional(),
   dureeEstimee: z.coerce.number().min(0).optional(),
   dateDebut: z.string().optional(),
-});
+  dateFin: z.string().optional(),
+}).refine(
+  (d) => !d.dateDebut || !d.dateFin || new Date(d.dateFin) >= new Date(d.dateDebut),
+  { message: 'La date de fin doit être après la date de début', path: ['dateFin'] },
+);
 
 type InterventionFormData = z.infer<typeof interventionSchema>;
 
@@ -163,6 +167,7 @@ const InterventionsPage: React.FC = () => {
       priorite: PrioriteIntervention.MOYENNE,
       equipementId: '',
       dateDebut: undefined,
+      dateFin: undefined,
     });
     setIsCreateOpen(true);
   };
@@ -180,18 +185,18 @@ const InterventionsPage: React.FC = () => {
       dureeEstimee: intervention.dureeEstimee,
       // Tronquer à HH:mm pour l'input datetime-local
       dateDebut: intervention.dateDebut ? intervention.dateDebut.slice(0, 16) : undefined,
+      dateFin:   intervention.dateFin   ? intervention.dateFin.slice(0, 16)   : undefined,
     });
     setIsEditOpen(true);
   };
 
-  // Normalise dateDebut au format LocalDateTime attendu par le backend (avec secondes)
-  const normalizeDateTime = (dt?: string) =>
-    dt ? (dt.length === 16 ? `${dt}:00` : dt) : undefined;
+  // Normalise un datetime-local (HH:mm) au format LocalDateTime (HH:mm:ss)
+  const normDT = (dt?: string) => (dt ? (dt.length === 16 ? `${dt}:00` : dt) : undefined);
 
   // Soumission du formulaire de création
   const onCreateSubmit = (data: InterventionFormData) => {
     createMutation.mutate(
-      { ...data, dateDebut: normalizeDateTime(data.dateDebut) },
+      { ...data, dateDebut: normDT(data.dateDebut), dateFin: normDT(data.dateFin) },
       {
         onSuccess: () => {
           setIsCreateOpen(false);
@@ -205,7 +210,10 @@ const InterventionsPage: React.FC = () => {
   const onEditSubmit = (data: InterventionFormData) => {
     if (!selectedIntervention) return;
     updateMutation.mutate(
-      { id: selectedIntervention.id, data: { ...data, dateDebut: normalizeDateTime(data.dateDebut) } },
+      {
+        id: selectedIntervention.id,
+        data: { ...data, dateDebut: normDT(data.dateDebut), dateFin: normDT(data.dateFin) },
+      },
       { onSuccess: () => setIsEditOpen(false) },
     );
   };
@@ -332,6 +340,25 @@ const InterventionsPage: React.FC = () => {
                     {t.prenom} {t.nom}
                   </SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+
+            {/* Tri par date */}
+            <Select
+              value={`${filters.sortBy ?? 'createdAt'}_${filters.sortDir ?? 'desc'}`}
+              onValueChange={(value) => {
+                const [sortBy, sortDir] = value.split('_') as [string, 'asc' | 'desc'];
+                setFilters((prev) => ({ ...prev, sortBy, sortDir, page: 0 }));
+              }}
+            >
+              <SelectTrigger className="w-full sm:w-52 border-slate-200">
+                <SelectValue placeholder="Trier par" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="dateDebut_desc">Date début ↓ récente</SelectItem>
+                <SelectItem value="dateDebut_asc">Date début ↑ ancienne</SelectItem>
+                <SelectItem value="createdAt_desc">Création ↓ récente</SelectItem>
+                <SelectItem value="createdAt_asc">Création ↑ ancienne</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -570,40 +597,7 @@ const InterventionsPage: React.FC = () => {
                 <p className="text-xs text-red-500 font-medium">{errors.description.message}</p>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-sm font-medium text-slate-700">Priorité *</Label>
-                <Select
-                  value={watch('priorite')}
-                  onValueChange={(v) => setValue('priorite', v as PrioriteIntervention)}
-                >
-                  <SelectTrigger className="border-slate-200">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(PrioriteInterventionLabels).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>
-                        {label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-sm font-medium text-slate-700" htmlFor="dureeEstimee">
-                  Durée estimée (h)
-                </Label>
-                <Input
-                  id="dureeEstimee"
-                  type="number"
-                  min="0"
-                  step="0.5"
-                  placeholder="4"
-                  {...register('dureeEstimee')}
-                  className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
-                />
-              </div>
-            </div>
+            {/* Ligne 1 : Statut + Priorité */}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label className="text-sm font-medium text-slate-700">Statut</Label>
@@ -616,21 +610,66 @@ const InterventionsPage: React.FC = () => {
                   </SelectTrigger>
                   <SelectContent>
                     {Object.entries(StatutInterventionLabels).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>
-                        {label}
-                      </SelectItem>
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-slate-700">Priorité *</Label>
+                <Select
+                  value={watch('priorite')}
+                  onValueChange={(v) => setValue('priorite', v as PrioriteIntervention)}
+                >
+                  <SelectTrigger className="border-slate-200">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(PrioriteInterventionLabels).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            {/* Ligne 2 : Date début + Date fin + Durée */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1.5">
                 <Label className="text-sm font-medium text-slate-700" htmlFor="dateDebut">
-                  Date de début
+                  Date début
                 </Label>
                 <Input
                   id="dateDebut"
                   type="datetime-local"
                   {...register('dateDebut')}
+                  className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-slate-700" htmlFor="dateFin">
+                  Date fin
+                </Label>
+                <Input
+                  id="dateFin"
+                  type="datetime-local"
+                  {...register('dateFin')}
+                  className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
+                />
+                {'dateFin' in errors && errors.dateFin && (
+                  <p className="text-xs text-red-500 font-medium">{(errors as { dateFin?: { message?: string } }).dateFin?.message}</p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-slate-700" htmlFor="dureeEstimeeC">
+                  Durée (h)
+                </Label>
+                <Input
+                  id="dureeEstimeeC"
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  placeholder="4"
+                  {...register('dureeEstimee')}
                   className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
                 />
               </div>
@@ -738,40 +777,7 @@ const InterventionsPage: React.FC = () => {
                 <p className="text-xs text-red-500 font-medium">{errors.description.message}</p>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-sm font-medium text-slate-700">Priorité</Label>
-                <Select
-                  value={watch('priorite')}
-                  onValueChange={(v) => setValue('priorite', v as PrioriteIntervention)}
-                >
-                  <SelectTrigger className="border-slate-200">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(PrioriteInterventionLabels).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>
-                        {label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-sm font-medium text-slate-700" htmlFor="edit-duree">
-                  Durée estimée (h)
-                </Label>
-                <Input
-                  id="edit-duree"
-                  type="number"
-                  min="0"
-                  step="0.5"
-                  {...register('dureeEstimee')}
-                  className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
-                />
-              </div>
-            </div>
-
+            {/* Ligne 1 : Statut + Priorité */}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label className="text-sm font-medium text-slate-700">Statut</Label>
@@ -784,21 +790,65 @@ const InterventionsPage: React.FC = () => {
                   </SelectTrigger>
                   <SelectContent>
                     {Object.entries(StatutInterventionLabels).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>
-                        {label}
-                      </SelectItem>
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-slate-700">Priorité</Label>
+                <Select
+                  value={watch('priorite')}
+                  onValueChange={(v) => setValue('priorite', v as PrioriteIntervention)}
+                >
+                  <SelectTrigger className="border-slate-200">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(PrioriteInterventionLabels).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            {/* Ligne 2 : Date début + Date fin + Durée */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1.5">
                 <Label className="text-sm font-medium text-slate-700" htmlFor="edit-dateDebut">
-                  Date de début
+                  Date début
                 </Label>
                 <Input
                   id="edit-dateDebut"
                   type="datetime-local"
                   {...register('dateDebut')}
+                  className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-slate-700" htmlFor="edit-dateFin">
+                  Date fin
+                </Label>
+                <Input
+                  id="edit-dateFin"
+                  type="datetime-local"
+                  {...register('dateFin')}
+                  className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
+                />
+                {'dateFin' in errors && errors.dateFin && (
+                  <p className="text-xs text-red-500 font-medium">{(errors as { dateFin?: { message?: string } }).dateFin?.message}</p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-slate-700" htmlFor="edit-duree">
+                  Durée (h)
+                </Label>
+                <Input
+                  id="edit-duree"
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  {...register('dureeEstimee')}
                   className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
                 />
               </div>

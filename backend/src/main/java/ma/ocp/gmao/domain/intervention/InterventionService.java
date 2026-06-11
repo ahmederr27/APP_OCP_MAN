@@ -38,14 +38,28 @@ public class InterventionService {
     private final UserRepository userRepository;
 
     /**
-     * Récupère toutes les interventions avec pagination et filtrage.
+     * Construit le Sort dynamique.
+     * Pour dateDebut/dateFin, tri secondaire sur createdAt pour stabiliser
+     * les lignes sans date (PostgreSQL met les nulls en dernier pour ASC,
+     * et en premier pour DESC — comportement standard accepté).
+     */
+    private Sort buildSort(String sortBy, String sortDir) {
+        String field = List.of("dateDebut", "dateFin", "createdAt", "priorite", "titre")
+                .contains(sortBy) ? sortBy : "createdAt";
+        Sort.Direction direction = "asc".equalsIgnoreCase(sortDir)
+                ? Sort.Direction.ASC : Sort.Direction.DESC;
+        // Tri secondaire sur createdAt DESC pour stabiliser l'ordre des lignes sans date
+        return Sort.by(new Sort.Order(direction, field), Sort.Order.desc("createdAt"));
+    }
+
+    /**
+     * Récupère toutes les interventions avec pagination, filtrage et tri.
      */
     @Transactional(readOnly = true)
     public PageResponse<InterventionDto> getAllInterventions(int page, int size,
             StatutIntervention statut, PrioriteIntervention priorite, String search,
-            UUID technicienId) {
-        Pageable pageable = PageRequest.of(page, size,
-                Sort.by(Sort.Direction.DESC, "createdAt"));
+            UUID technicienId, String sortBy, String sortDir) {
+        Pageable pageable = PageRequest.of(page, size, buildSort(sortBy, sortDir));
         Page<Intervention> pageResult;
 
         // Filtre par technicien prioritaire
@@ -71,9 +85,8 @@ public class InterventionService {
      */
     @Transactional(readOnly = true)
     public PageResponse<InterventionDto> getInterventionsByTechnicien(
-            UUID technicienId, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size,
-                Sort.by(Sort.Direction.DESC, "createdAt"));
+            UUID technicienId, int page, int size, String sortBy, String sortDir) {
+        Pageable pageable = PageRequest.of(page, size, buildSort(sortBy, sortDir));
         Page<Intervention> pageResult = interventionRepository.findByTechnicienId(
                 technicienId, pageable);
         return PageResponse.of(pageResult.map(interventionMapper::toDto));
