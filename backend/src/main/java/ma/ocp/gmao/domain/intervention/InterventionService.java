@@ -42,12 +42,16 @@ public class InterventionService {
      */
     @Transactional(readOnly = true)
     public PageResponse<InterventionDto> getAllInterventions(int page, int size,
-            StatutIntervention statut, PrioriteIntervention priorite, String search) {
+            StatutIntervention statut, PrioriteIntervention priorite, String search,
+            UUID technicienId) {
         Pageable pageable = PageRequest.of(page, size,
                 Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<Intervention> pageResult;
 
-        if (search != null && !search.isBlank()) {
+        // Filtre par technicien prioritaire
+        if (technicienId != null) {
+            pageResult = interventionRepository.findByTechnicienId(technicienId, pageable);
+        } else if (search != null && !search.isBlank()) {
             pageResult = interventionRepository.searchInterventions(search, pageable);
         } else if (statut != null && priorite != null) {
             pageResult = interventionRepository.findByStatutAndPriorite(statut, priorite, pageable);

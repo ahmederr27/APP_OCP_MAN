@@ -53,6 +53,10 @@ import {
   useChangerStatut,
 } from '@/hooks/useInterventions';
 import { useEquipements } from '@/hooks/useEquipements';
+import { useQuery } from '@tanstack/react-query';
+import axiosInstance from '@/api/axios';
+import type { User } from '@/types/auth';
+import type { ApiResponse } from '@/types/common';
 import {
   StatutIntervention,
   StatutInterventionLabels,
@@ -112,6 +116,15 @@ const InterventionsPage: React.FC = () => {
   // Charge tous les équipements pour le Select du formulaire
   const { data: equipementsData } = useEquipements({ size: 100 });
   const equipementsList = equipementsData?.content ?? [];
+  // Charge les techniciens actifs pour le Select du formulaire et le filtre
+  const { data: techniciensList = [] } = useQuery<User[]>({
+    queryKey: ['techniciens'],
+    queryFn: async () => {
+      const res = await axiosInstance.get<ApiResponse<User[]>>('/users/techniciens');
+      return res.data.data;
+    },
+    staleTime: 120_000,
+  });
   const createMutation = useCreateIntervention();
   const updateMutation = useUpdateIntervention();
   const deleteMutation = useDeleteIntervention();
@@ -279,6 +292,30 @@ const InterventionsPage: React.FC = () => {
                 {Object.entries(PrioriteInterventionLabels).map(([value, label]) => (
                   <SelectItem key={value} value={value}>
                     {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Filtre technicien */}
+            <Select
+              value={filters.technicienId ?? 'all'}
+              onValueChange={(value) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  technicienId: value === 'all' ? undefined : value,
+                  page: 0,
+                }))
+              }
+            >
+              <SelectTrigger className="w-full sm:w-52 border-slate-200">
+                <SelectValue placeholder="Technicien" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les techniciens</SelectItem>
+                {techniciensList.map((t) => (
+                  <SelectItem key={t.id} value={t.id}>
+                    {t.prenom} {t.nom}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -577,6 +614,25 @@ const InterventionsPage: React.FC = () => {
                 </p>
               )}
             </div>
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium text-slate-700">Technicien assigné</Label>
+              <Select
+                value={watch('technicienId') ?? 'none'}
+                onValueChange={(v) => setValue('technicienId', v === 'none' ? undefined : v)}
+              >
+                <SelectTrigger className="border-slate-200">
+                  <SelectValue placeholder="Non assigné" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">— Non assigné —</SelectItem>
+                  {techniciensList.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.prenom} {t.nom}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <DialogFooter className="gap-2">
               <Button
                 type="button"
@@ -669,6 +725,26 @@ const InterventionsPage: React.FC = () => {
                   className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
                 />
               </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium text-slate-700">Technicien assigné</Label>
+              <Select
+                value={watch('technicienId') ?? 'none'}
+                onValueChange={(v) => setValue('technicienId', v === 'none' ? undefined : v)}
+              >
+                <SelectTrigger className="border-slate-200">
+                  <SelectValue placeholder="Non assigné" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">— Non assigné —</SelectItem>
+                  {techniciensList.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.prenom} {t.nom}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Changement de statut — visible pour tous les rôles autorisés */}

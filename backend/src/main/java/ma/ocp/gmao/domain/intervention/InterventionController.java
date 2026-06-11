@@ -48,6 +48,7 @@ public class InterventionController {
             @RequestParam(required = false) StatutIntervention statut,
             @RequestParam(required = false) PrioriteIntervention priorite,
             @RequestParam(required = false) String search,
+            @RequestParam(required = false) UUID technicienId,
             @AuthenticationPrincipal User currentUser) {
 
         PageResponse<InterventionDto> result;
@@ -57,7 +58,8 @@ public class InterventionController {
             result = interventionService.getInterventionsByTechnicien(
                     currentUser.getId(), page, size);
         } else {
-            result = interventionService.getAllInterventions(page, size, statut, priorite, search);
+            result = interventionService.getAllInterventions(
+                    page, size, statut, priorite, search, technicienId);
         }
 
         return ResponseEntity.ok(ApiResponse.success("Interventions récupérées", result));
