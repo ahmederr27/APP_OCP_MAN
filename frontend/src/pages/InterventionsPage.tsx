@@ -77,10 +77,12 @@ import {
 const interventionSchema = z.object({
   titre: z.string().min(3, 'Le titre doit contenir au moins 3 caractères'),
   description: z.string().min(10, 'La description doit contenir au moins 10 caractères'),
+  statut: z.nativeEnum(StatutIntervention).optional(),
   priorite: z.nativeEnum(PrioriteIntervention),
   equipementId: z.string().min(1, "L'équipement est requis"),
   technicienId: z.string().optional(),
   dureeEstimee: z.coerce.number().min(0).optional(),
+  dateDebut: z.string().optional(),
 });
 
 type InterventionFormData = z.infer<typeof interventionSchema>;
@@ -157,8 +159,10 @@ const InterventionsPage: React.FC = () => {
     reset({
       titre: '',
       description: '',
+      statut: StatutIntervention.EN_ATTENTE,
       priorite: PrioriteIntervention.MOYENNE,
       equipementId: '',
+      dateDebut: undefined,
     });
     setIsCreateOpen(true);
   };
@@ -169,29 +173,39 @@ const InterventionsPage: React.FC = () => {
     reset({
       titre: intervention.titre,
       description: intervention.description,
+      statut: intervention.statut,
       priorite: intervention.priorite,
       equipementId: intervention.equipement.id,
       technicienId: intervention.technicien?.id,
       dureeEstimee: intervention.dureeEstimee,
+      // Tronquer à HH:mm pour l'input datetime-local
+      dateDebut: intervention.dateDebut ? intervention.dateDebut.slice(0, 16) : undefined,
     });
     setIsEditOpen(true);
   };
 
+  // Normalise dateDebut au format LocalDateTime attendu par le backend (avec secondes)
+  const normalizeDateTime = (dt?: string) =>
+    dt ? (dt.length === 16 ? `${dt}:00` : dt) : undefined;
+
   // Soumission du formulaire de création
   const onCreateSubmit = (data: InterventionFormData) => {
-    createMutation.mutate(data, {
-      onSuccess: () => {
-        setIsCreateOpen(false);
-        reset();
+    createMutation.mutate(
+      { ...data, dateDebut: normalizeDateTime(data.dateDebut) },
+      {
+        onSuccess: () => {
+          setIsCreateOpen(false);
+          reset();
+        },
       },
-    });
+    );
   };
 
   // Soumission du formulaire d'édition
   const onEditSubmit = (data: InterventionFormData) => {
     if (!selectedIntervention) return;
     updateMutation.mutate(
-      { id: selectedIntervention.id, data },
+      { id: selectedIntervention.id, data: { ...data, dateDebut: normalizeDateTime(data.dateDebut) } },
       { onSuccess: () => setIsEditOpen(false) },
     );
   };
@@ -590,6 +604,37 @@ const InterventionsPage: React.FC = () => {
                 />
               </div>
             </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-slate-700">Statut</Label>
+                <Select
+                  value={watch('statut') ?? StatutIntervention.EN_ATTENTE}
+                  onValueChange={(v) => setValue('statut', v as StatutIntervention)}
+                >
+                  <SelectTrigger className="border-slate-200">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(StatutInterventionLabels).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-slate-700" htmlFor="dateDebut">
+                  Date de début
+                </Label>
+                <Input
+                  id="dateDebut"
+                  type="datetime-local"
+                  {...register('dateDebut')}
+                  className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
+                />
+              </div>
+            </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-slate-700">Équipement *</Label>
               <Select
@@ -722,6 +767,38 @@ const InterventionsPage: React.FC = () => {
                   min="0"
                   step="0.5"
                   {...register('dureeEstimee')}
+                  className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-slate-700">Statut</Label>
+                <Select
+                  value={watch('statut') ?? StatutIntervention.EN_ATTENTE}
+                  onValueChange={(v) => setValue('statut', v as StatutIntervention)}
+                >
+                  <SelectTrigger className="border-slate-200">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(StatutInterventionLabels).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium text-slate-700" htmlFor="edit-dateDebut">
+                  Date de début
+                </Label>
+                <Input
+                  id="edit-dateDebut"
+                  type="datetime-local"
+                  {...register('dateDebut')}
                   className="border-slate-200 focus:border-[#00843D] focus:ring-[#00843D]/15"
                 />
               </div>

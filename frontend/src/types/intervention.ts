@@ -66,6 +66,7 @@ export interface Intervention {
 export interface CreateInterventionRequest {
   titre: string;
   description: string;
+  statut?: StatutIntervention;
   priorite: PrioriteIntervention;
   equipementId: string;
   technicienId?: string;
