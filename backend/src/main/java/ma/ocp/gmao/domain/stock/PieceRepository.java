@@ -63,4 +63,10 @@ public interface PieceRepository extends JpaRepository<PieceRechange, UUID> {
      * Pièces d'un fournisseur spécifique
      */
     Page<PieceRechange> findByFournisseurId(UUID fournisseurId, Pageable pageable);
+
+    /**
+     * Calcule la valeur totale du stock (quantité × prix unitaire)
+     */
+    @Query("SELECT COALESCE(SUM(p.quantiteStock * p.prixUnitaire), 0) FROM PieceRechange p WHERE p.prixUnitaire IS NOT NULL")
+    double calculerValeurTotaleStock();
 }

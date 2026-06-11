@@ -69,6 +69,7 @@ public class DashboardService {
         // -----------------------------------------------
         long totalPieces = pieceRepository.count();
         long piecesStockCritique = pieceRepository.countStockCritique();
+        double valeurStockTotal = pieceRepository.calculerValeurTotaleStock();
 
         // -----------------------------------------------
         // Données graphiques
@@ -92,7 +93,7 @@ public class DashboardService {
                 .equipementsEnPanne(equipementsEnPanne)
                 .equipementsMaintenance(equipementsMaintenance)
                 .disponibilite(Math.round(tauxDisponibilite * 10.0) / 10.0)
-                .valeurStockTotal(0.0)
+                .valeurStockTotal(Math.round(valeurStockTotal * 100.0) / 100.0)
                 .mttf(0.0)
                 .totalPieces(totalPieces)
                 .piecesStockCritique(piecesStockCritique)
