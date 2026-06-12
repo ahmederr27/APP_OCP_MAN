@@ -100,7 +100,7 @@ const StockPage: React.FC = () => {
     role === Role.ADMIN || role === Role.INGENIEUR || role === Role.TECHNICIEN;
   const peutExporter = role === Role.ADMIN || role === Role.RESPONSABLE || role === Role.INGENIEUR;
 
-  const [filters, setFilters] = useState<StockFilters>({ page: 0, size: 15 });
+  const [filters, setFilters] = useState<StockFilters>({ page: 0, size: 1000 });
   const [searchInput, setSearchInput] = useState('');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -204,8 +204,6 @@ const StockPage: React.FC = () => {
   };
 
   const pieces = pageData?.content ?? [];
-  const totalPages = pageData?.totalPages ?? 0;
-  const currentPage = filters.page ?? 0;
 
   return (
     <div className="space-y-6">
@@ -458,32 +456,6 @@ const StockPage: React.FC = () => {
           )}
         </CardContent>
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t p-4">
-            <p className="text-sm text-muted-foreground">
-              Page {currentPage + 1} sur {totalPages}
-            </p>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setFilters((prev) => ({ ...prev, page: currentPage - 1 }))}
-                disabled={currentPage === 0}
-              >
-                Précédent
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setFilters((prev) => ({ ...prev, page: currentPage + 1 }))}
-                disabled={currentPage >= totalPages - 1}
-              >
-                Suivant
-              </Button>
-            </div>
-          </div>
-        )}
       </Card>
 
       {/* Modal création pièce */}

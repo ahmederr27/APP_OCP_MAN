@@ -22,7 +22,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -207,7 +206,7 @@ const EquipementsPage: React.FC = () => {
   const peutModifier = role === Role.ADMIN || role === Role.INGENIEUR;
   const peutSupprimer = role === Role.ADMIN;
 
-  const [filters, setFilters] = useState<EquipementFilters>({ page: 0, size: 12 });
+  const [filters, setFilters] = useState<EquipementFilters>({ page: 0, size: 1000 });
   const [searchInput, setSearchInput] = useState('');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -287,8 +286,6 @@ const EquipementsPage: React.FC = () => {
   };
 
   const equipements = pageData?.content ?? [];
-  const totalPages = pageData?.totalPages ?? 0;
-  const currentPage = filters.page ?? 0;
 
   // Formulaire partagé création/édition
   // Formulaire partagé création/édition — avec le design system OCP
@@ -496,32 +493,6 @@ const EquipementsPage: React.FC = () => {
         </div>
       )}
 
-      {/* ── Pagination ── */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setFilters((prev) => ({ ...prev, page: currentPage - 1 }))}
-            disabled={currentPage === 0}
-            className="border-slate-200 hover:bg-slate-50 rounded-lg"
-          >
-            Précédent
-          </Button>
-          <span className="text-sm text-slate-500 font-medium px-2">
-            {currentPage + 1} / {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setFilters((prev) => ({ ...prev, page: currentPage + 1 }))}
-            disabled={currentPage >= totalPages - 1}
-            className="border-slate-200 hover:bg-slate-50 rounded-lg"
-          >
-            Suivant
-          </Button>
-        </div>
-      )}
 
       {/* ── Modal de création ── */}
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
