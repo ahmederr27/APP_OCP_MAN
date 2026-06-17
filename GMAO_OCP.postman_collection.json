@@ -1,0 +1,812 @@
+{
+  "info": {
+    "name": "GMAO OCP - Laverie de Benguerir",
+    "description": "Collection complète des endpoints API du système GMAO OCP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "interventionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentification",
+      "item": [
+        {
+          "name": "Login - Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login réussi', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Token reçu', () => pm.expect(body.data.accessToken).to.be.a('string'));",
+                  "pm.collectionVariables.set('accessToken', body.data.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', body.data.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@ocp.ma\",\n  \"password\": \"Admin123!\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login - Responsable",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"responsable@ocp.ma\",\n  \"password\": \"Admin123!\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login - Ingénieur",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"ingenieur@ocp.ma\",\n  \"password\": \"Admin123!\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login - Technicien",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"technicien@ocp.ma\",\n  \"password\": \"Admin123!\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login - Mauvais mot de passe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Erreur 401 attendue', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@ocp.ma\",\n  \"password\": \"mauvais\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Mon profil (GET /me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Profil récupéré', () => pm.response.to.have.status(200));",
+                  "pm.test('Email présent', () => pm.expect(pm.response.json().data.email).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Refresh OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('accessToken', body.data.accessToken);",
+                  "pm.collectionVariables.set('refreshToken', body.data.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": "{{baseUrl}}/auth/refresh"
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Logout OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔧 Interventions",
+      "item": [
+        {
+          "name": "Liste des interventions (page 0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contient des interventions', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/interventions?page=0&size=20"
+          }
+        },
+        {
+          "name": "Interventions - Filtre EN_COURS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/interventions?statut=EN_COURS"
+          }
+        },
+        {
+          "name": "Interventions - Filtre EN_ATTENTE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/interventions?statut=EN_ATTENTE"
+          }
+        },
+        {
+          "name": "Interventions - Filtre TERMINE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/interventions?statut=TERMINE"
+          }
+        },
+        {
+          "name": "Détail intervention par ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Titre présent', () => pm.expect(pm.response.json().data.titre).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/interventions/e0000001-0000-0000-0000-000000000001"
+          }
+        },
+        {
+          "name": "Créer une intervention",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Création réussie 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('interventionId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Test Postman - Vérification pompe PC-01\",\n  \"description\": \"Intervention créée via Postman pour test\",\n  \"priorite\": \"MOYENNE\",\n  \"equipementId\": \"c0000002-0000-0000-0000-000000000001\",\n  \"technicienId\": \"a0000001-0000-0000-0000-000000000004\",\n  \"ingenieurId\": \"a0000001-0000-0000-0000-000000000003\",\n  \"dureeEstimee\": 4\n}"
+            },
+            "url": "{{baseUrl}}/interventions"
+          }
+        },
+        {
+          "name": "Modifier une intervention",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Remplacement roulement CB-03 (MAJ Postman)\",\n  \"description\": \"Description mise à jour via Postman\",\n  \"statut\": \"EN_COURS\",\n  \"priorite\": \"HAUTE\",\n  \"equipementId\": \"c0000001-0000-0000-0000-000000000003\",\n  \"technicienId\": \"a0000001-0000-0000-0000-000000000004\",\n  \"ingenieurId\": \"a0000001-0000-0000-0000-000000000003\",\n  \"dureeEstimee\": 10\n}"
+            },
+            "url": "{{baseUrl}}/interventions/e0000001-0000-0000-0000-000000000001"
+          }
+        },
+        {
+          "name": "Changer statut → EN_COURS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Statut changé', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"statut\": \"EN_COURS\"\n}" },
+            "url": "{{baseUrl}}/interventions/e0000001-0000-0000-0000-000000000001/statut"
+          }
+        },
+        {
+          "name": "Calendrier interventions (Juin 2026)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/interventions/calendrier?mois=06&annee=2026"
+          }
+        },
+        {
+          "name": "Export Excel interventions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Export Excel OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/interventions/export/excel"
+          }
+        },
+        {
+          "name": "Export PDF interventions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Export PDF OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/interventions/export/pdf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Équipements",
+      "item": [
+        {
+          "name": "Liste des équipements",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Données présentes', () => pm.expect(pm.response.json().success).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/equipements?page=0&size=20"
+          }
+        },
+        {
+          "name": "Détail équipement CB-01",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Référence CB-01', () => pm.expect(pm.response.json().data.reference).to.eql('CB-01'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/equipements/c0000001-0000-0000-0000-000000000001"
+          }
+        },
+        {
+          "name": "Historique pannes CB-01",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/equipements/c0000001-0000-0000-0000-000000000001/historique"
+          }
+        },
+        {
+          "name": "Créer un équipement",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": ["pm.collectionVariables.set('refEquip', 'PC-TEST-' + Date.now());"]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Création réussie 201', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Pompe test Postman\",\n  \"reference\": \"{{refEquip}}\",\n  \"categorie\": \"Pompe\",\n  \"localisation\": \"Station de pompage - Niveau 3\",\n  \"statut\": \"ACTIF\",\n  \"marque\": \"WARMAN\",\n  \"modele\": \"AH-250\",\n  \"dateInstallation\": \"2026-01-15\"\n}"
+            },
+            "url": "{{baseUrl}}/equipements"
+          }
+        },
+        {
+          "name": "Modifier un équipement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Convoyeur à bande CB-01\",\n  \"reference\": \"CB-01\",\n  \"categorie\": \"Convoyeur\",\n  \"localisation\": \"Atelier manutention - Zone A (révisé)\",\n  \"statut\": \"ACTIF\",\n  \"marque\": \"REXNORD\",\n  \"modele\": \"CB-800/50\",\n  \"dateInstallation\": \"2018-03-15\"\n}"
+            },
+            "url": "{{baseUrl}}/equipements/c0000001-0000-0000-0000-000000000001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Stock & Pièces",
+      "item": [
+        {
+          "name": "Liste des pièces",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/pieces?page=0&size=20"
+          }
+        },
+        {
+          "name": "Pièces en stock critique",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Liste critique retournée', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/pieces/stock-critique"
+          }
+        },
+        {
+          "name": "Créer une pièce",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": ["pm.collectionVariables.set('refPiece', 'ROUL-TEST-' + Date.now());"]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Création réussie', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"{{refPiece}}\",\n  \"designation\": \"Roulement test Postman\",\n  \"categorie\": \"Roulement\",\n  \"quantiteStock\": 15,\n  \"seuilMinimum\": 5,\n  \"unite\": \"unité\",\n  \"prixUnitaire\": 145.00,\n  \"fournisseurId\": \"b0000001-0000-0000-0000-000000000001\"\n}"
+            },
+            "url": "{{baseUrl}}/pieces"
+          }
+        },
+        {
+          "name": "Entrée stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Entrée enregistrée', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pieceId\": \"d0000001-0000-0000-0000-000000000001\",\n  \"quantite\": 20,\n  \"motif\": \"Réapprovisionnement SKF 6205\"\n}"
+            },
+            "url": "{{baseUrl}}/stock/entree"
+          }
+        },
+        {
+          "name": "Sortie stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Sortie enregistrée', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pieceId\": \"d0000001-0000-0000-0000-000000000001\",\n  \"quantite\": 2,\n  \"motif\": \"Utilisation intervention CB-03\",\n  \"interventionId\": \"e0000001-0000-0000-0000-000000000001\"\n}"
+            },
+            "url": "{{baseUrl}}/stock/sortie"
+          }
+        },
+        {
+          "name": "Historique mouvements stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/stock/historique"
+          }
+        },
+        {
+          "name": "Alertes stock critique",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/stock/alertes"
+          }
+        },
+        {
+          "name": "Export Excel stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Export Excel OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/pieces/export/excel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Dashboard",
+      "item": [
+        {
+          "name": "KPIs temps réel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('KPIs présents', () => pm.expect(pm.response.json().data).to.be.an('object'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/dashboard/kpis"
+          }
+        },
+        {
+          "name": "Données graphiques",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/dashboard/graphiques"
+          }
+        },
+        {
+          "name": "MTTR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/dashboard/mttr"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Notifications",
+      "item": [
+        {
+          "name": "Mes notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/notifications"
+          }
+        },
+        {
+          "name": "Marquer notification comme lue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/notifications/f0000001-0000-0000-0000-000000000001/lu"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏭 Fournisseurs",
+      "item": [
+        {
+          "name": "Liste des fournisseurs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/fournisseurs"
+          }
+        },
+        {
+          "name": "Créer un fournisseur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Création réussie', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Schneider Electric Maroc\",\n  \"contact\": \"Service Commercial\",\n  \"email\": \"commercial@schneider.ma\",\n  \"telephone\": \"+212 5 22 00 40 00\",\n  \"adresse\": \"Parc industriel, Casablanca\",\n  \"pays\": \"Maroc\"\n}"
+            },
+            "url": "{{baseUrl}}/fournisseurs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "💬 Messages",
+      "item": [
+        {
+          "name": "Mes messages",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/messages/a0000001-0000-0000-0000-000000000001"
+          }
+        },
+        {
+          "name": "Envoyer un message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200 ou 201', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinataireId\": \"a0000001-0000-0000-0000-000000000004\",\n  \"contenu\": \"Bonjour, l'intervention CB-03 est prête à démarrer.\"\n}"
+            },
+            "url": "{{baseUrl}}/messages"
+          }
+        }
+      ]
+    }
+  ]
+}
