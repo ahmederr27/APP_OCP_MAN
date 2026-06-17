@@ -72,4 +72,19 @@ public class RapportController {
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
                 .body(data);
     }
+
+    /**
+     * Génère et télécharge le rapport des statistiques rapides (KPIs) en PDF.
+     */
+    @GetMapping("/statistiques/pdf")
+    @Operation(summary = "Rapport statistiques PDF",
+               description = "Génère un rapport PDF des KPIs et indicateurs de performance")
+    public ResponseEntity<byte[]> getStatistiquesPdf() {
+        byte[] data = rapportService.exportStatistiquesPdf();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"rapport-statistiques.pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(data);
+    }
 }

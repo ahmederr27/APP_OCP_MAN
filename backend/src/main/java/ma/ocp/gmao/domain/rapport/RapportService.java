@@ -4,6 +4,8 @@ import com.itextpdf.text.*;
 import com.itextpdf.text.pdf.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import ma.ocp.gmao.domain.dashboard.DashboardService;
+import ma.ocp.gmao.domain.dashboard.dto.KpiDto;
 import ma.ocp.gmao.domain.intervention.Intervention;
 import ma.ocp.gmao.domain.intervention.InterventionRepository;
 import ma.ocp.gmao.domain.stock.PieceRechange;
@@ -30,6 +32,7 @@ public class RapportService {
 
     private final InterventionRepository interventionRepository;
     private final PieceRepository pieceRepository;
+    private final DashboardService dashboardService;
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final DateTimeFormatter DATE_ONLY_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -354,6 +357,124 @@ public class RapportService {
         }
     }
 
+    /**
+     * Génère un export PDF des statistiques rapides (KPIs).
+     *
+     * @return Contenu du fichier PDF en bytes
+     */
+    @Transactional(readOnly = true)
+    public byte[] exportStatistiquesPdf() {
+        KpiDto kpis = dashboardService.getKpis();
+
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Document document = new Document(PageSize.A4);
+            try {
+                PdfWriter.getInstance(document, out);
+            } catch (DocumentException e) {
+                throw new RuntimeException(e);
+            }
+            document.open();
+
+            // ----- En-tête -----
+            com.itextpdf.text.Font titreFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, COULEUR_HEADER);
+            Paragraph titre = new Paragraph("GMAO OCP — Laverie de Benguerir", titreFont);
+            titre.setAlignment(Element.ALIGN_CENTER);
+            document.add(titre);
+
+            com.itextpdf.text.Font sousTitreFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 13, COULEUR_HEADER);
+            Paragraph sousTitre = new Paragraph("Rapport des Statistiques Rapides — KPIs", sousTitreFont);
+            sousTitre.setAlignment(Element.ALIGN_CENTER);
+            sousTitre.setSpacingAfter(8);
+            document.add(sousTitre);
+
+            com.itextpdf.text.Font dateFont = FontFactory.getFont(FontFactory.HELVETICA, 9, BaseColor.GRAY);
+            Paragraph dateRapport = new Paragraph(
+                    "Généré le : " + java.time.LocalDateTime.now().format(DATE_FORMAT) +
+                    "  |  Site : MIG/B/L Benguerir", dateFont);
+            dateRapport.setAlignment(Element.ALIGN_CENTER);
+            dateRapport.setSpacingAfter(20);
+            document.add(dateRapport);
+
+            com.itextpdf.text.Font sectionFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, BaseColor.WHITE);
+            com.itextpdf.text.Font labelFont = FontFactory.getFont(FontFactory.HELVETICA, 10, BaseColor.DARK_GRAY);
+            com.itextpdf.text.Font valeurFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, COULEUR_HEADER);
+
+            // ----- Section Interventions -----
+            PdfPTable tableInter = new PdfPTable(1);
+            tableInter.setWidthPercentage(100);
+            PdfPCell headerInter = new PdfPCell(new Phrase("Interventions", sectionFont));
+            headerInter.setBackgroundColor(COULEUR_HEADER);
+            headerInter.setPadding(7);
+            tableInter.addCell(headerInter);
+            document.add(tableInter);
+
+            PdfPTable kpiInter = new PdfPTable(2);
+            kpiInter.setWidthPercentage(100);
+            kpiInter.setSpacingAfter(12);
+            ajouterLigneKpi(kpiInter, "Total des interventions", String.valueOf(kpis.getTotalInterventions()), labelFont, valeurFont, false);
+            ajouterLigneKpi(kpiInter, "En cours", String.valueOf(kpis.getInterventionsEnCours()), labelFont, valeurFont, true);
+            ajouterLigneKpi(kpiInter, "En attente", String.valueOf(kpis.getInterventionsEnAttente()), labelFont, valeurFont, false);
+            ajouterLigneKpi(kpiInter, "Terminées", String.valueOf(kpis.getInterventionsTerminees()), labelFont, valeurFont, true);
+            ajouterLigneKpi(kpiInter, "Annulées", String.valueOf(kpis.getInterventionsAnnulees()), labelFont, valeurFont, false);
+            ajouterLigneKpi(kpiInter, "Taux de résolution", String.format("%.1f %%", kpis.getTauxResolution()), labelFont, valeurFont, true);
+            ajouterLigneKpi(kpiInter, "MTTR (Temps moyen de réparation)", String.format("%.1f h", kpis.getMttr()), labelFont, valeurFont, false);
+            ajouterLigneKpi(kpiInter, "MTTF (Temps moyen entre pannes)", String.format("%.1f h", kpis.getMttf()), labelFont, valeurFont, true);
+            document.add(kpiInter);
+
+            // ----- Section Équipements -----
+            PdfPTable tableEquip = new PdfPTable(1);
+            tableEquip.setWidthPercentage(100);
+            PdfPCell headerEquip = new PdfPCell(new Phrase("Équipements", sectionFont));
+            headerEquip.setBackgroundColor(new BaseColor(0, 120, 60));
+            headerEquip.setPadding(7);
+            tableEquip.addCell(headerEquip);
+            document.add(tableEquip);
+
+            PdfPTable kpiEquip = new PdfPTable(2);
+            kpiEquip.setWidthPercentage(100);
+            kpiEquip.setSpacingAfter(12);
+            ajouterLigneKpi(kpiEquip, "Total des équipements", String.valueOf(kpis.getTotalEquipements()), labelFont, valeurFont, false);
+            ajouterLigneKpi(kpiEquip, "Équipements actifs", String.valueOf(kpis.getEquipementsActifs()), labelFont, valeurFont, true);
+            ajouterLigneKpi(kpiEquip, "Équipements en panne", String.valueOf(kpis.getEquipementsEnPanne()), labelFont, valeurFont, false);
+            ajouterLigneKpi(kpiEquip, "En maintenance", String.valueOf(kpis.getEquipementsMaintenance()), labelFont, valeurFont, true);
+            ajouterLigneKpi(kpiEquip, "Disponibilité", String.format("%.1f %%", kpis.getDisponibilite()), labelFont, valeurFont, false);
+            document.add(kpiEquip);
+
+            // ----- Section Stock -----
+            PdfPTable tableStock = new PdfPTable(1);
+            tableStock.setWidthPercentage(100);
+            PdfPCell headerStock = new PdfPCell(new Phrase("Stock des pièces de rechange", sectionFont));
+            headerStock.setBackgroundColor(new BaseColor(180, 60, 0));
+            headerStock.setPadding(7);
+            tableStock.addCell(headerStock);
+            document.add(tableStock);
+
+            PdfPTable kpiStock = new PdfPTable(2);
+            kpiStock.setWidthPercentage(100);
+            kpiStock.setSpacingAfter(20);
+            ajouterLigneKpi(kpiStock, "Total des références", String.valueOf(kpis.getTotalPieces()), labelFont, valeurFont, false);
+            ajouterLigneKpi(kpiStock, "Pièces en stock critique", String.valueOf(kpis.getPiecesStockCritique()), labelFont, valeurFont, true);
+            ajouterLigneKpi(kpiStock, "Valeur totale du stock",
+                    String.format("%,.2f DH", kpis.getValeurStockTotal()), labelFont, valeurFont, false);
+            document.add(kpiStock);
+
+            // ----- Pied de page -----
+            com.itextpdf.text.Font piedFont = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 8, BaseColor.GRAY);
+            Paragraph pied = new Paragraph(
+                    "GMAO OCP — Groupe OCP, Laverie de Benguerir (MIG/B/L) — Document confidentiel", piedFont);
+            pied.setAlignment(Element.ALIGN_CENTER);
+            document.add(pied);
+
+            document.close();
+            log.info("Export PDF statistiques généré avec succès");
+            return out.toByteArray();
+
+        } catch (DocumentException | java.io.IOException e) {
+            log.error("Erreur lors de la génération du PDF statistiques : {}", e.getMessage());
+            throw new RuntimeException("Erreur lors de la génération du PDF statistiques", e);
+        }
+    }
+
     // -----------------------------------------------
     // Méthodes utilitaires privées
     // -----------------------------------------------
@@ -373,5 +494,24 @@ public class RapportService {
         cell.setPadding(4);
         cell.setHorizontalAlignment(alignment);
         table.addCell(cell);
+    }
+
+    private void ajouterLigneKpi(PdfPTable table, String label, String valeur,
+                                   com.itextpdf.text.Font labelFont, com.itextpdf.text.Font valeurFont,
+                                   boolean lignePaire) {
+        BaseColor bg = lignePaire ? COULEUR_LIGNE_PAIRE : BaseColor.WHITE;
+
+        PdfPCell cellLabel = new PdfPCell(new Phrase(label, labelFont));
+        cellLabel.setBackgroundColor(bg);
+        cellLabel.setPadding(6);
+        cellLabel.setBorderColor(BaseColor.LIGHT_GRAY);
+        table.addCell(cellLabel);
+
+        PdfPCell cellValeur = new PdfPCell(new Phrase(valeur != null ? valeur : "—", valeurFont));
+        cellValeur.setBackgroundColor(bg);
+        cellValeur.setPadding(6);
+        cellValeur.setHorizontalAlignment(Element.ALIGN_RIGHT);
+        cellValeur.setBorderColor(BaseColor.LIGHT_GRAY);
+        table.addCell(cellValeur);
     }
 }

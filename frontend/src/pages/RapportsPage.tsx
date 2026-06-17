@@ -168,6 +168,13 @@ const RapportsPage: React.FC = () => {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     );
 
+  const exporterStatistiquesPdf = () =>
+    exporter(
+      '/rapports/statistiques/pdf',
+      `statistiques_kpis_${new Date().toISOString().slice(0, 10)}.pdf`,
+      'application/pdf',
+    );
+
   return (
     <div className="space-y-6">
       {/* ── En-tête ── */}
@@ -307,14 +314,24 @@ const RapportsPage: React.FC = () => {
 
       {/* 3. Statistiques rapides */}
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <TrendingUp className="w-5 h-5 text-blue-600" />
-            Statistiques rapides
-          </CardTitle>
-          <CardDescription>
-            Vue synthétique des indicateurs clés de performance (KPIs)
-          </CardDescription>
+        <CardHeader className="flex flex-row items-start justify-between gap-4">
+          <div>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <TrendingUp className="w-5 h-5 text-blue-600" />
+              Statistiques rapides
+            </CardTitle>
+            <CardDescription>
+              Vue synthétique des indicateurs clés de performance (KPIs)
+            </CardDescription>
+          </div>
+          <BoutonExport
+            label="Exporter en PDF"
+            description="Rapport PDF complet des KPIs"
+            icone={<FileText className="w-5 h-5 text-blue-600" />}
+            couleurVariant="bleu"
+            onExport={exporterStatistiquesPdf}
+            desactive={kpisChargement || !kpis}
+          />
         </CardHeader>
         <CardContent>
           {kpisChargement ? (
